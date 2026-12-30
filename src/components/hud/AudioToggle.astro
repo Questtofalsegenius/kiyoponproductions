@@ -98,39 +98,37 @@ const { class: className = '' } = Astro.props;
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(240, ctx.currentTime);
-    filter.Q.setValueAtTime(2.0, ctx.currentTime);
+    filter.frequency.setValueAtTime(920, ctx.currentTime);
+    filter.Q.setValueAtTime(0.9, ctx.currentTime);
 
-    const oscA = ctx.createOscillator();
-    oscA.type = 'sawtooth';
-    oscA.frequency.setValueAtTime(55, ctx.currentTime);
+    // Warm audible lo-fi synth pad (Am9 chord frequencies that play clearly on laptop speakers)
+    const freqs = [220, 261.63, 329.63, 493.88];
+    const oscGains = [0.22, 0.16, 0.14, 0.09];
+    const types: OscillatorType[] = ['triangle', 'sine', 'triangle', 'sine'];
 
-    const oscB = ctx.createOscillator();
-    oscB.type = 'triangle';
-    oscB.frequency.setValueAtTime(82.41, ctx.currentTime);
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = types[idx];
+      osc.frequency.setValueAtTime(f, ctx.currentTime);
+      osc.detune.setValueAtTime((idx - 1.5) * 4, ctx.currentTime);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(oscGains[idx], ctx.currentTime);
+      osc.connect(g);
+      g.connect(filter);
+      osc.start();
+    });
 
-    const oscGainA = ctx.createGain();
-    oscGainA.gain.setValueAtTime(0.16, ctx.currentTime);
-    const oscGainB = ctx.createGain();
-    oscGainB.gain.setValueAtTime(0.12, ctx.currentTime);
-
+    // Gentle filter sweep for living ambient movement
     const lfo = ctx.createOscillator();
     lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(0.12, ctx.currentTime);
+    lfo.frequency.setValueAtTime(0.16, ctx.currentTime);
     const lfoGain = ctx.createGain();
-    lfoGain.gain.setValueAtTime(80, ctx.currentTime);
+    lfoGain.gain.setValueAtTime(320, ctx.currentTime);
 
     lfo.connect(lfoGain);
     lfoGain.connect(filter.frequency);
-    oscA.connect(oscGainA);
-    oscB.connect(oscGainB);
-    oscGainA.connect(filter);
-    oscGainB.connect(filter);
     filter.connect(masterGain);
     masterGain.connect(ctx.destination);
-
-    oscA.start();
-    oscB.start();
     lfo.start();
 
     state.ctx = ctx;
@@ -196,7 +194,7 @@ const { class: className = '' } = Astro.props;
           if (ctx.state === 'suspended') ctx.resume().catch(() => {});
           state.masterGain.gain.cancelScheduledValues(now);
           state.masterGain.gain.setValueAtTime(Math.max(state.masterGain.gain.value, 0.0001), now);
-          state.masterGain.gain.exponentialRampToValueAtTime(0.05, now + 0.25);
+          state.masterGain.gain.exponentialRampToValueAtTime(0.22, now + 0.35);
           playUiTick('toggle');
         } else {
           state.masterGain.gain.cancelScheduledValues(now);
