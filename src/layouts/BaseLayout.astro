@@ -21,6 +21,8 @@ const {
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://kiyopon.com');
 const ogImageUrl = image ? new URL(image, Astro.site ?? 'https://kiyopon.com').toString() : undefined;
 const bodyBg = theme === 'dark' ? 'bg-zentry-void text-zentry-light' : 'bg-zentry-light text-zentry-void';
+const gaId = import.meta.env.PUBLIC_GA_ID ?? 'G-9GRF4Q8WMP';
+const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN ?? '';
 ---
 
 <!doctype html>
@@ -55,6 +57,33 @@ const bodyBg = theme === 'dark' ? 'bg-zentry-void text-zentry-light' : 'bg-zentr
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
 
     <ClientRouter />
+
+    {cfBeaconToken && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+      ></script>
+    )}
+
+    {gaId && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+        <script is:inline define:vars={{ gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { window.dataLayer.push(arguments); }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', gaId, { send_page_view: false });
+          document.addEventListener('astro:page-load', () => {
+            gtag('event', 'page_view', {
+              page_location: window.location.href,
+              page_title: document.title,
+            });
+          });
+        </script>
+      </>
+    )}
   </head>
   <body class:list={['flex min-h-screen flex-col overflow-x-clip font-mono antialiased', bodyBg]}>
     <!-- Non-blocking Zentry .sting Preloader (dual-triangle converge, initial load only) -->
