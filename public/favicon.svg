@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#000000"/>
+  <!-- Unified Kiyopon angular dual-prism mark (DESIGN.md: #5542FF + #A294FF + #EDFF66 core) -->
+  <polygon points="12,12 52,12 32,34" fill="#5542FF"/>
+  <polygon points="12,52 52,52 32,30" fill="#A294FF"/>
+  <polygon points="27,32 32,27 37,32 32,37" fill="#EDFF66"/>
+</svg>

@@ -1,0 +1,35 @@
+@theme {
+  /* Verified Live Zentry Palette (from updated DESIGN.md) */
+  --color-zentry-light: #dfdff2;
+  --color-zentry-card: #d3d3e5;
+  --color-zentry-card-alt: #cdcde0;
+  --color-zentry-void: #000000;
+  --color-zentry-white: #ffffff;
+  --color-zentry-violet: #5542ff;
+  --color-zentry-violet-soft: #a294ff;
+  --color-zentry-indigo: #0b0440;
+  --color-zentry-yellow: #edff66;
+  --color-zentry-muted: #676666;
+
+  /* Live Zentry uses ONLY 2 font families: condensed display + Roboto Mono workhorse */
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-mono);
+
+  /* Custom Radii from live zentry.com */
+  --radius-product: 14.4px;
+  --radius-bento: 7.2px;
+  --radius-panel: 8px;
+
+  /* Subtle atmospheric drift for nebula hero */
+  --animate-nebula: nebula-drift 18s ease-in-out infinite alternate;
+
+  @keyframes nebula-drift {
+    0% {
+      transform: scale(1) translate(0%, 0%);
+    }
+    100% {
+      transform: scale(1.08) translate(-2%, 2%);
+    }
+  }
+}

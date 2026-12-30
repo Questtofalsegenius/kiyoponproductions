@@ -1,0 +1,554 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GameCard from '../components/GameCard.astro';
+
+const allGames = (await getCollection('games')).sort((a, b) => a.data.order - b.data.order);
+const anidecode = allGames[0]; // AniDecode
+const warmTheCat = allGames[1]; // Warm the Cat
+const totalCount = String(allGames.length).padStart(2, '0');
+
+const pillars = [
+  {
+    num: '01',
+    title: 'Shaping Loops Together',
+    body: 'Every prototype starts as a playable core loop — tight controls, crisp feedback, and instant clarity before full visual polish.',
+  },
+  {
+    num: '02',
+    title: 'Shipping Lean On The Edge',
+    body: 'Browser builds deploy globally on Cloudflare Workers & static edge infrastructure so players jump straight in with zero cold starts.',
+  },
+  {
+    num: '03',
+    title: 'Craft Over Volume',
+    body: 'Focused on two flagship games — AniDecode and Warm the Cat — polished end-to-end across web, CrazyGames, itch.io, and Android.',
+  },
+];
+---
+
+<BaseLayout
+  title="Kiyopon Productions — Playable Worlds & Indie Games"
+  description="Independent video game studio crafting sharp, zero-bloat web and mobile games. Explore AniDecode and Warm the Cat from Kiyopon Productions."
+>
+  <!-- 1. HERO (Clean Text-Free Painted Key Art + Zentry Scroll-Scrubbed Portal Morph) -->
+  <section class="relative h-[100svh] min-h-[600px] w-full overflow-hidden bg-zentry-light text-zentry-white">
+    <div
+      id="zentry-hero-frame"
+      class="relative z-10 h-full w-full overflow-hidden bg-zentry-void will-change-[clip-path,border-radius]"
+      style="clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);"
+    >
+      <!-- Full-Bleed 1920x1080 60fps Gameplay Loop (zero borders, edge-to-edge) -->
+      <div class="absolute inset-0 h-full w-full overflow-hidden bg-zentry-void">
+        <video
+          src="/hero.mp4"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="auto"
+          aria-label="Warm the Cat 60fps gameplay loop"
+          class="h-full w-full scale-[1.01] object-cover object-center"
+        ></video>
+      </div>
+
+      <!-- Subtle Cinematic Scrim (keeps artwork glowing, boosts headline & top nav contrast) -->
+      <div
+        class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,6,18,0.55)_0%,transparent_24%),linear-gradient(120deg,rgba(6,6,18,0.52)_0%,rgba(6,6,18,0.06)_48%,rgba(6,6,18,0.42)_100%)]"
+        aria-hidden="true"
+      ></div>
+
+      <!-- Bottom-anchored clean hero overlay (keeps baked-in "Warm the Cat" logo unobstructed!) -->
+      <div class="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-6 pb-8 sm:px-10 sm:pb-10">
+        <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+          <div class="pointer-events-auto max-w-md rounded-2xl border border-white/15 bg-black/55 p-5 backdrop-blur-md">
+            <p class="font-mono text-[11px] font-bold tracking-[0.14em] text-zentry-yellow uppercase">
+              By Kiyopon · Solo Indie Dev
+            </p>
+            <p class="mt-2 font-mono text-xs leading-relaxed text-white/90 sm:text-sm">
+              No install. No accounts. Two games playable right now in your browser.
+            </p>
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+              <a
+                href="#games"
+                class="zentry-roll-btn inline-flex min-h-[40px] items-center gap-2 rounded-full bg-zentry-yellow px-5 py-2 font-mono text-[10px] font-bold tracking-[0.08em] text-zentry-void uppercase hover:rounded-[8px] hover:bg-white sm:text-[11px]"
+              >
+                <span aria-hidden="true" class="zentry-roll-arrow">▸</span>
+                <span class="zentry-roll-wrap">
+                  <span class="zentry-roll-primary">Explore Games</span>
+                  <span class="zentry-roll-secondary" aria-hidden="true">Explore Games</span>
+                </span>
+              </a>
+              <a
+                href="https://warmthecat.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/25 bg-black/40 px-4 py-2 font-mono text-[10px] font-bold tracking-[0.08em] text-white uppercase transition-colors hover:border-zentry-yellow hover:text-zentry-yellow sm:text-[11px]"
+              >
+                warmthecat.com ↗
+              </a>
+            </div>
+          </div>
+
+          <h1 class="zentry-display text-right text-[clamp(3.5rem,11vw,9rem)] leading-[0.82] tracking-[-0.02em] text-[#f0f2fa] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+            Just Play.
+          </h1>
+        </div>
+      </div>
+    </div>
+
+    <!-- Offset Shadow Word revealed beneath scroll-scrubbed clip-path -->
+    <span
+      aria-hidden="true"
+      class="zentry-display pointer-events-none absolute right-6 bottom-8 z-0 text-[clamp(3.5rem,11vw,9rem)] leading-[0.82] tracking-[-0.02em] text-zentry-void sm:right-10 sm:bottom-10"
+    >
+      Just Play.
+    </span>
+  </section>
+
+  <!-- 2. WELCOME / INTRO (#DFDFF2 Light Band) -->
+  <section class="bg-zentry-light px-6 py-24 text-center text-zentry-void sm:px-10 lg:py-32">
+    <div class="mx-auto max-w-[1200px]">
+      <p
+        data-reveal
+        class="font-mono text-[11px] font-bold tracking-[0.12em] text-zentry-void/65 uppercase"
+      >
+        Welcome to Kiyopon Productions
+      </p>
+      <h2
+        data-reveal
+        data-reveal-delay="70"
+        class="zentry-display mt-5 text-[clamp(3rem,8vw,6.25rem)] text-zentry-void"
+      >
+        Two games shipped.
+        <span class="block">Zero filler.</span>
+        <span class="block">Built to replay.</span>
+      </h2>
+      <p
+        data-reveal
+        data-reveal-delay="150"
+        class="mx-auto mt-6 max-w-lg font-mono text-xs leading-relaxed text-zentry-void/75 sm:text-sm"
+      >
+        Kiyopon Productions makes fast browser and mobile games with no forced accounts — crack a daily anime riddle in AniDecode or untangle 100 cozy rug puzzles in Warm the Cat.
+      </p>
+
+      {warmTheCat?.data.cover && (
+        <a
+          href={`/games/${warmTheCat.id}`}
+          data-reveal
+          data-reveal-delay="220"
+          class="group mx-auto mt-14 block max-w-4xl overflow-hidden rounded-[14.4px] bg-zentry-void transition-transform duration-700 ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-safe:hover:scale-[1.01]"
+        >
+          <Image
+            src={warmTheCat.data.cover}
+            alt={warmTheCat.data.coverAlt ?? `${warmTheCat.data.title} showcase`}
+            widths={[720, 1200]}
+            sizes="(max-width: 1024px) 100vw, 896px"
+            class="aspect-[16/9] w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-safe:group-hover:scale-105"
+          />
+        </a>
+      )}
+    </div>
+  </section>
+
+  <!-- 3. GAMES GRID (LIGHT #DFDFF2 Canvas) -->
+  <section id="games" class="bg-zentry-light px-6 py-16 text-zentry-void sm:px-10 lg:py-24">
+    <div class="mx-auto max-w-[1440px]">
+      <div class="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p data-reveal class="font-mono text-[11px] font-bold tracking-[0.12em] text-zentry-violet uppercase">
+            Featured Roster
+          </p>
+          <h2 data-reveal data-reveal-delay="70" class="zentry-display mt-2 text-5xl text-zentry-void sm:text-7xl">
+            Our Games
+          </h2>
+        </div>
+        <a
+          href="/games"
+          class="zentry-roll-btn inline-flex min-h-[44px] items-center gap-2 rounded-full bg-zentry-void px-6 font-mono text-[11px] font-bold tracking-[0.06em] text-zentry-light uppercase hover:rounded-[8px] hover:bg-zentry-violet hover:text-zentry-white"
+        >
+          <span class="zentry-roll-wrap">
+            <span class="zentry-roll-primary">View Archive ({totalCount})</span>
+            <span class="zentry-roll-secondary" aria-hidden="true">View Archive ({totalCount})</span>
+          </span>
+          <span aria-hidden="true" class="zentry-roll-arrow">↗</span>
+        </a>
+      </div>
+
+      <!-- Row 1: Full-width panoramic AniDecode card -->
+      {anidecode && (
+        <div class="mb-6">
+          <GameCard game={anidecode} variant="wide" surface="primary" />
+        </div>
+      )}
+
+      <!-- Row 2: Warm the Cat + Next World teaser card -->
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {warmTheCat && <GameCard game={warmTheCat} variant="tall" surface="alt" />}
+
+        <a
+          href="/about"
+          data-tilt
+          data-reveal
+          data-reveal-delay="210"
+          class="group flex min-h-[380px] flex-col justify-between rounded-[14.4px] bg-zentry-violet p-8 text-zentry-white transition-colors duration-300 ease-[cubic-bezier(0.165,0.84,0.44,1)] hover:bg-zentry-indigo sm:p-10"
+        >
+          <div>
+            <span class="font-mono text-[11px] font-bold tracking-[0.12em] text-zentry-yellow uppercase">
+              In The Studio
+            </span>
+            <h3 class="zentry-display mt-5 max-w-sm text-5xl text-zentry-white sm:text-6xl">
+              More worlds coming soon.
+            </h3>
+            <p class="mt-4 max-w-sm font-mono text-xs leading-relaxed text-zentry-light/85 sm:text-[13px]">
+              Focused on polishing AniDecode and Warm the Cat first before unveiling what is next.
+            </p>
+          </div>
+          <div class="flex items-end justify-between gap-4 pt-8">
+            <span class="zentry-roll-btn inline-flex min-h-[40px] items-center gap-2 rounded-full bg-zentry-yellow px-5 font-mono text-[11px] font-bold tracking-[0.06em] text-zentry-void uppercase group-hover:rounded-[8px] group-hover:bg-zentry-white">
+              <span class="zentry-roll-wrap">
+                <span class="zentry-roll-primary">Studio Dossier</span>
+                <span class="zentry-roll-secondary" aria-hidden="true">Studio Dossier</span>
+              </span>
+              <span aria-hidden="true" class="zentry-roll-arrow">↗</span>
+            </span>
+            <span class="zentry-display zentry-roll-arrow text-6xl text-zentry-white/80" aria-hidden="true">↗</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PHILOSOPHY / INTERACTIVE NUMBERED PILLARS (01 / 02 / 03, #31 H) -->
+  <section class="bg-zentry-light px-6 py-24 text-zentry-void sm:px-10 lg:py-32">
+    <div class="mx-auto grid max-w-[1440px] grid-cols-1 gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <h2 data-reveal class="zentry-display text-[clamp(3.25rem,8vw,6.75rem)] text-zentry-void">
+          Built For
+          <span class="block">Instant Play</span>
+          <span class="block">Everywhere</span>
+        </h2>
+        <p data-reveal data-reveal-delay="90" class="mt-6 max-w-md font-mono text-xs leading-relaxed text-zentry-void/75 sm:text-sm">
+          Every Kiyopon Productions release prioritizes snappy game feel, clean architecture, and low-friction play across web and mobile.
+        </p>
+        <a
+          href="/about"
+          data-reveal
+          data-reveal-delay="160"
+          class="zentry-roll-btn mt-8 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-zentry-void px-7 font-mono text-[11px] font-bold tracking-[0.08em] text-zentry-light uppercase hover:rounded-[8px] hover:bg-zentry-violet hover:text-zentry-white"
+        >
+          <span class="zentry-roll-wrap">
+            <span class="zentry-roll-primary">Read Studio Dossier</span>
+            <span class="zentry-roll-secondary" aria-hidden="true">Read Studio Dossier</span>
+          </span>
+          <span aria-hidden="true" class="zentry-roll-arrow">↗</span>
+        </a>
+      </div>
+
+      <div
+        id="nexus-pillars"
+        class="flex flex-col divide-y divide-zentry-void/15 border-t border-b border-zentry-void/15 lg:col-span-6"
+      >
+        {pillars.map((item, idx) => {
+          const isActive = idx === 0;
+          return (
+            <button
+              type="button"
+              data-pillar-index={idx}
+              data-active={isActive ? 'true' : 'false'}
+              aria-expanded={isActive ? 'true' : 'false'}
+              class:list={[
+                'nexus-item flex w-full cursor-pointer gap-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zentry-violet',
+                isActive ? 'py-7' : 'py-5',
+              ]}
+            >
+              <div class="flex flex-col items-center">
+                <span class="font-mono text-xs font-bold text-zentry-violet">{item.num}</span>
+                <span class="relative mt-3 w-[2px] flex-1 overflow-hidden bg-zentry-void/15">
+                  <span class="nexus-progress-bar absolute inset-0 bg-zentry-violet" aria-hidden="true"></span>
+                </span>
+              </div>
+              <div class="flex-1">
+                <h3 class="zentry-display text-3xl text-zentry-void sm:text-4xl">
+                  {item.title}
+                </h3>
+                <div class="nexus-content">
+                  <div class="nexus-content-inner">
+                    <p class="nexus-desc pt-3 max-w-md font-mono text-xs leading-relaxed text-zentry-void/75 sm:text-[13px]">
+                      {item.body}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. KEY METRICS BENTO (Indigo / White / Black Trio, 7.2px radius) -->
+  <section class="bg-zentry-light px-6 py-16 text-zentry-void sm:px-10 lg:py-24">
+    <div class="mx-auto max-w-[1440px]">
+      <p data-reveal class="mb-8 font-mono text-[11px] font-bold tracking-[0.12em] text-zentry-void/65 uppercase">
+        By The Numbers
+      </p>
+
+      <div class="grid grid-cols-1 gap-7 md:grid-cols-2">
+        <div class="flex flex-col gap-7">
+          <div
+            data-reveal
+            data-reveal-delay="60"
+            data-tilt
+            class="metrics-indigo-gradient flex min-h-[300px] flex-col justify-between rounded-[7.2px] p-8 text-zentry-white sm:min-h-[340px] sm:p-10"
+          >
+            <span class="font-mono text-xs tracking-[0.08em] text-zentry-light/70 uppercase">
+              Flagship Studio Roster
+            </span>
+            <div>
+              <span class="zentry-display block text-[clamp(5.5rem,12vw,9.5rem)] text-zentry-white">
+                {totalCount}
+              </span>
+              <span class="mt-2 block font-mono text-xs text-zentry-light/80 uppercase">
+                AniDecode &amp; Warm the Cat
+              </span>
+            </div>
+          </div>
+
+          <div
+            data-reveal
+            data-reveal-delay="120"
+            data-tilt
+            class="flex min-h-[300px] flex-col justify-between rounded-[7.2px] bg-zentry-white p-8 text-zentry-void sm:min-h-[340px] sm:p-10"
+          >
+            <span class="font-mono text-xs tracking-[0.08em] text-zentry-muted uppercase">
+              AniDecode Database
+            </span>
+            <div>
+              <span class="zentry-display block text-[clamp(5.5rem,12vw,9.5rem)] text-zentry-void">
+                10K+
+              </span>
+              <span class="mt-2 block font-mono text-xs text-zentry-void/70 uppercase">
+                Searchable Anime Entries (Fuzzy Search)
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          data-reveal
+          data-reveal-delay="160"
+          data-tilt
+          class="flex min-h-[420px] flex-col justify-between rounded-[7.2px] bg-zentry-void p-8 text-zentry-white sm:p-10 lg:min-h-[708px]"
+        >
+          <div class="flex items-start justify-between gap-4">
+            <span class="font-mono text-xs tracking-[0.08em] text-zentry-light/70 uppercase">
+              Warm the Cat
+            </span>
+            <span class="rounded-full bg-zentry-yellow px-3 py-1 font-mono text-[10px] font-bold text-zentry-void uppercase">
+              Puzzle
+            </span>
+          </div>
+
+          <div>
+            <span class="zentry-display block text-[clamp(6rem,15vw,12rem)] text-zentry-white">
+              180<span class="text-zentry-violet-soft">★</span>
+            </span>
+            <p class="mt-3 max-w-sm font-mono text-xs leading-relaxed text-zentry-light/75 sm:text-sm">
+              Stars to collect in Warm the Cat — live in browser right now, Android coming soon.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PLATFORMS / STACK ECOSYSTEM -->
+  <section class="bg-zentry-light px-6 py-16 text-zentry-void sm:px-10 lg:py-20">
+    <div class="mx-auto grid max-w-[1440px] grid-cols-1 gap-8 border-t border-zentry-void/15 pt-12 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <p data-reveal class="font-mono text-[11px] font-bold tracking-[0.12em] text-zentry-void/60 uppercase">
+          Stack &amp; Distribution
+        </p>
+        <h2 data-reveal data-reveal-delay="70" class="zentry-display mt-3 text-5xl text-zentry-void sm:text-6xl">
+          Where Our Games Ship
+        </h2>
+      </div>
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:col-span-7">
+        {['Cloudflare Workers', 'Astro Static SSG', 'Tailwind CSS v4', 'Canvas 2D', 'CrazyGames', 'itch.io'].map((item, idx) => (
+          <div
+            data-reveal
+            data-reveal-delay={String(idx * 55)}
+            class="flex min-h-[72px] items-center justify-center rounded-[7.2px] bg-zentry-card px-4 text-center font-mono text-xs font-bold tracking-[0.04em] text-zentry-void uppercase transition-colors duration-300 ease-[cubic-bezier(0.165,0.84,0.44,1)] hover:bg-zentry-white"
+          >
+            {item}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. JOIN / PLAY KIYOPON (#DFDFF2 margin -> #000000 rounded 8px panel) -->
+  <section class="bg-zentry-light px-4 py-8 sm:px-9 sm:py-10">
+    <div class="relative mx-auto max-w-[1440px] overflow-hidden rounded-[8px] bg-zentry-void px-6 py-24 text-center text-zentry-white sm:px-12 lg:py-32">
+      {warmTheCat?.data.cover && (
+        <div class="pointer-events-none absolute top-10 -left-12 hidden w-48 -rotate-6 overflow-hidden rounded-[8px] opacity-55 lg:block" aria-hidden="true">
+          <Image src={warmTheCat.data.cover} alt="" widths={[320]} sizes="192px" class="aspect-[4/3] w-full object-cover" />
+        </div>
+      )}
+      {anidecode?.data.cover && (
+        <div class="pointer-events-none absolute -right-10 bottom-10 hidden w-56 rotate-6 overflow-hidden rounded-[8px] opacity-55 lg:block" aria-hidden="true">
+          <Image src={anidecode.data.cover} alt="" widths={[360]} sizes="224px" class="aspect-[16/10] w-full object-cover" />
+        </div>
+      )}
+
+      <div class="relative z-10 mx-auto max-w-3xl">
+        <p data-reveal class="font-mono text-[11px] font-bold tracking-[0.16em] text-zentry-light/70 uppercase">
+          Play Kiyopon
+        </p>
+        <h2 data-reveal data-reveal-delay="80" class="zentry-display mt-5 text-[clamp(3.25rem,8vw,6.25rem)] text-zentry-white">
+          Pick a game and jump straight in.
+        </h2>
+        <div data-reveal data-reveal-delay="160" class="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <a
+            href="https://anidecode.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="zentry-roll-btn inline-flex min-h-[48px] items-center gap-2 rounded-full bg-zentry-light px-8 font-mono text-[11px] font-bold tracking-[0.08em] text-zentry-void uppercase hover:rounded-[8px] hover:bg-zentry-yellow"
+          >
+            <span class="zentry-roll-wrap">
+              <span class="zentry-roll-primary">Play AniDecode</span>
+              <span class="zentry-roll-secondary" aria-hidden="true">Play AniDecode</span>
+            </span>
+            <span aria-hidden="true" class="zentry-roll-arrow">↗</span>
+          </a>
+          <a
+            href="https://warmthecat.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="zentry-roll-btn inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/25 px-7 font-mono text-[11px] font-medium tracking-[0.08em] text-zentry-white uppercase hover:rounded-[8px] hover:border-zentry-yellow hover:text-zentry-yellow"
+          >
+            <span class="zentry-roll-wrap">
+              <span class="zentry-roll-primary">Play Warm the Cat</span>
+              <span class="zentry-roll-secondary" aria-hidden="true">Play Warm the Cat</span>
+            </span>
+            <span aria-hidden="true" class="zentry-roll-arrow">↗</span>
+          </a>
+          <a
+            href="/about#contact"
+            class="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/25 px-7 font-mono text-[11px] font-medium tracking-[0.08em] text-zentry-white uppercase transition-colors hover:border-zentry-yellow hover:text-zentry-yellow"
+          >
+            Contact Kiyopon
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    declare global {
+      interface Window {
+        __zentryHomeCleanup?: () => void;
+      }
+    }
+
+    function initHomeMotion(): void {
+      if (window.__zentryHomeCleanup) {
+        window.__zentryHomeCleanup();
+        window.__zentryHomeCleanup = undefined;
+      }
+
+      const cleanups: Array<() => void> = [];
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Smooth rAF damped scroll-scrubbed hero trapezoid/rounded portal morph
+      const heroFrame = document.getElementById('zentry-hero-frame');
+      if (heroFrame) {
+        if (prefersReduced) {
+          heroFrame.style.clipPath = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
+          heroFrame.style.borderRadius = '0px';
+        } else {
+          let targetProgress = 0;
+          let currentProgress = 0;
+          let rafId = 0;
+
+          const getTarget = () =>
+            Math.min(Math.max(window.scrollY / (window.innerHeight * 0.85), 0), 1);
+
+          const applyMorph = (p: number) => {
+            const tlX = (p * 12).toFixed(2);
+            const trX = (100 - p * 24).toFixed(2);
+            const brX = (100 - p * 8).toFixed(2);
+            const brY = (100 - p * 12).toFixed(2);
+            const blX = (p * 4).toFixed(2);
+            const blY = (100 - p * 6).toFixed(2);
+            heroFrame.style.clipPath = `polygon(${tlX}% 0%, ${trX}% 0%, ${brX}% ${brY}%, ${blX}% ${blY}%)`;
+            heroFrame.style.borderRadius = `${(p * 18).toFixed(1)}px`;
+          };
+
+          const tick = () => {
+            currentProgress += (targetProgress - currentProgress) * 0.14;
+            if (Math.abs(targetProgress - currentProgress) < 0.001) {
+              currentProgress = targetProgress;
+              applyMorph(currentProgress);
+              rafId = 0;
+              return;
+            }
+            applyMorph(currentProgress);
+            rafId = window.requestAnimationFrame(tick);
+          };
+
+          const onScroll = () => {
+            targetProgress = getTarget();
+            if (!rafId) {
+              rafId = window.requestAnimationFrame(tick);
+            }
+          };
+
+          targetProgress = getTarget();
+          currentProgress = targetProgress;
+          applyMorph(currentProgress);
+
+          window.addEventListener('scroll', onScroll, { passive: true });
+          cleanups.push(() => {
+            window.removeEventListener('scroll', onScroll);
+            if (rafId) window.cancelAnimationFrame(rafId);
+          });
+        }
+      }
+
+      // 3. Interactive Numbered Pillars (01 / 02 / 03)
+      const pillarButtons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('#nexus-pillars [data-pillar-index]')
+      );
+      if (pillarButtons.length) {
+        const setActivePillar = (nextIndex: number) => {
+          pillarButtons.forEach((p, idx) => {
+            const active = idx === nextIndex;
+            p.dataset.active = active ? 'true' : 'false';
+            p.setAttribute('aria-expanded', active ? 'true' : 'false');
+            p.classList.toggle('py-7', active);
+            p.classList.toggle('py-5', !active);
+          });
+        };
+
+        pillarButtons.forEach((p, idx) => {
+          if (p.dataset.pillarBound === 'true') return;
+          p.dataset.pillarBound = 'true';
+          p.addEventListener('click', () => setActivePillar(idx));
+        });
+      }
+
+      window.__zentryHomeCleanup = () => cleanups.forEach((fn) => fn());
+    }
+
+    document.addEventListener('astro:page-load', initHomeMotion);
+    document.addEventListener('astro:before-swap', () => {
+      if (window.__zentryHomeCleanup) {
+        window.__zentryHomeCleanup();
+        window.__zentryHomeCleanup = undefined;
+      }
+    });
+  </script>
+</BaseLayout>

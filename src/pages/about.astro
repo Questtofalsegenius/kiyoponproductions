@@ -1,0 +1,368 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import kiyoponAvatar from '../assets/kiyopon-avatar.jpg';
+
+const stackMatrix = [
+  {
+    layer: 'Frontend & Engine',
+    pill: 'bg-zentry-yellow text-zentry-void',
+    items: ['Astro (Static SSG)', 'Vite 8 & TypeScript', 'Tailwind CSS v4', 'Custom Canvas 2D', 'Web Audio API'],
+  },
+  {
+    layer: 'Edge & Multiplayer',
+    pill: 'bg-zentry-void text-zentry-white',
+    items: ['Cloudflare Workers', 'Durable Objects (BattleRoom)', 'Client-Side Fuse.js Search', 'Global Static CDN'],
+  },
+  {
+    layer: 'Testing & Mobile',
+    pill: 'bg-zentry-violet text-zentry-white',
+    items: ['Capacitor 9 (Android)', 'Vitest Logic Suites', 'Playwright E2E Checks', 'Touch & Keyboard Input'],
+  },
+  {
+    layer: 'Where We Ship',
+    pill: 'bg-zentry-white text-zentry-void',
+    items: ['anidecode.com (PWA)', 'Cloudflare Workers Domains', 'CrazyGames Bundles', 'itch.io Releases'],
+  },
+];
+
+const principles = [
+  {
+    code: '01',
+    title: 'Instant Load, Zero Sign-Up',
+    desc: 'If a game takes thirty seconds to load or forces an account wall before move one, it loses the player. Every Kiyopon web build opens directly into play.',
+  },
+  {
+    code: '02',
+    title: 'Two Games, Finished Properly',
+    desc: 'Instead of scattering half-built experiments everywhere, the studio focuses on two flagship titles — AniDecode and Warm the Cat — and polishes every screen, sound, and edge case.',
+  },
+  {
+    code: '03',
+    title: 'Lean Tech Over Heavy Engines',
+    desc: 'Custom Canvas 2D loops, static Astro bundles, and Cloudflare edge workers keep frame times crisp at 60 fps while costing almost nothing to host globally.',
+  },
+];
+
+const studioGames = [
+  {
+    title: 'AniDecode',
+    status: 'LIVE',
+    href: '/games/anidecode',
+    external: 'https://anidecode.com',
+    summary: 'Daily anime emoji riddle and badly explained plot trivia game with 10,036+ titles, 7 languages, and real-time Durable Objects Battle Rooms.',
+  },
+  {
+    title: 'Warm the Cat',
+    status: 'LIVE',
+    href: '/games/warm-the-cat',
+    external: 'https://warmthecat.com',
+    summary: 'Cozy last-in, first-out cat-and-rug logic puzzle with 180 stars to collect, unlockable cats, and reactive commentary. Live on web; Android coming soon.',
+  },
+];
+
+const web3FormsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+---
+
+<BaseLayout
+  title="About Kiyopon Productions — Independent Video Game Studio"
+  description="Kiyopon Productions is an independent studio focused solely on fast, replayable web and mobile games — creators of AniDecode and Warm the Cat."
+  theme="light"
+>
+  <!-- Hero -->
+  <section class="hero-nebula px-6 pt-32 pb-20 text-zentry-white sm:px-10">
+    <div class="mx-auto max-w-[1440px]">
+      <span class="font-mono text-[11px] font-bold tracking-[0.14em] text-zentry-yellow uppercase">
+        About The Studio
+      </span>
+      <h1 class="zentry-display mt-3 max-w-4xl text-[clamp(3.5rem,9vw,7rem)] text-zentry-white">
+        Small studio.
+        <span class="block text-zentry-yellow">Real games only.</span>
+      </h1>
+      <p class="mt-6 max-w-2xl font-mono text-sm leading-relaxed text-zentry-light/85 sm:text-base">
+        <strong>Kiyopon</strong> is a solo indie game developer making fast, replayable games you can open in a browser tab with no installs and no accounts. No filler apps — just games built to be played right away.
+      </p>
+    </div>
+  </section>
+
+  <!-- Who / Why Story Band -->
+  <section class="bg-zentry-light px-6 py-20 text-zentry-void sm:px-10">
+    <div class="mx-auto grid max-w-[1440px] grid-cols-1 gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <span class="font-mono text-[11px] font-bold tracking-[0.14em] text-zentry-violet uppercase">
+          Why Kiyopon Exists
+        </span>
+        <h2 class="zentry-display mt-2 text-5xl text-zentry-void sm:text-6xl">
+          From playing games to making them.
+        </h2>
+      </div>
+      <div class="flex flex-col gap-5 font-mono text-xs leading-relaxed text-zentry-void/80 sm:text-sm lg:col-span-7">
+        <blockquote class="grid grid-cols-1 overflow-hidden rounded-[14.4px] bg-zentry-void text-zentry-white sm:grid-cols-[230px_1fr]">
+          <!-- Dramatic editorial portrait column -->
+          <div class="relative aspect-square w-full overflow-hidden bg-zentry-void sm:aspect-auto sm:h-full">
+            <Image
+              src={kiyoponAvatar}
+              alt="Kiyopon portrait"
+              widths={[320, 640]}
+              sizes="(max-width: 640px) 100vw, 230px"
+              class="h-full w-full object-cover object-[52%_18%]"
+            />
+            <div
+              class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-black/45"
+              aria-hidden="true"
+            ></div>
+          </div>
+
+          <!-- Editorial quote column -->
+          <div class="flex flex-col justify-between gap-6 p-7 sm:p-9">
+            <div>
+              <span class="block font-display text-6xl leading-none font-extrabold text-zentry-yellow select-none" aria-hidden="true">
+                “
+              </span>
+              <p class="-mt-3 font-display text-3xl leading-[0.96] font-extrabold tracking-[0.01em] text-zentry-white uppercase sm:text-[2.25rem]">
+                Growing up playing video games was fun enough — now it's time to level up and make them.
+              </p>
+            </div>
+
+            <footer class="flex items-center justify-between gap-4 border-t border-white/15 pt-4">
+              <div>
+                <span class="block font-mono text-xs font-bold tracking-[0.14em] text-zentry-yellow uppercase">
+                  Kiyopon
+                </span>
+                <span class="mt-0.5 block font-mono text-[11px] tracking-[0.06em] text-zentry-light/60 uppercase">
+                  Solo Indie Game Developer
+                </span>
+              </div>
+              <span class="rounded-full border border-white/20 px-3 py-1 font-mono text-[10px] tracking-[0.1em] text-zentry-light/70 uppercase">
+                Creator
+              </span>
+            </footer>
+          </div>
+        </blockquote>
+        <p>
+          After experimenting with plenty of software projects and prototypes, Kiyopon Productions narrowed down to one rule: <strong>focus strictly on video games</strong>. That means fewer unfinished ideas and far more polish on the games people actually play.
+        </p>
+        <p>
+          Right now the studio centers on two titles: <strong>AniDecode</strong>, a live daily anime emoji riddle with real-time multiplayer Battle Rooms, and <strong>Warm the Cat</strong>, a cozy spatial logic puzzle with 180 stars to collect in your browser.
+        </p>
+        <p>
+          Everything is designed, coded, and tested in-house — using Vitest logic checks, Playwright browser verification, and Cloudflare Workers hosting so updates go live fast without breaking saved progress.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active Titles Quick Cards -->
+  <section class="bg-zentry-light px-6 pb-20 sm:px-10">
+    <div class="mx-auto max-w-[1440px]">
+      <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono text-[11px] font-bold tracking-[0.14em] text-zentry-violet uppercase">
+            Current Roster
+          </span>
+          <h2 class="zentry-display mt-2 text-4xl text-zentry-void sm:text-5xl">
+            Flagship Titles
+          </h2>
+        </div>
+        <a
+          href="/games"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-zentry-void px-6 font-mono text-[11px] font-bold tracking-[0.06em] text-zentry-light uppercase transition-colors hover:bg-zentry-violet hover:text-zentry-white"
+        >
+          Open Archive ↗
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {studioGames.map((game, i) => (
+          <div class:list={[i === 0 ? 'bg-zentry-card' : 'bg-zentry-card-alt', 'flex flex-col justify-between rounded-[14.4px] p-7 sm:p-8']}>
+            <div>
+              <span class:list={['inline-flex rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-[0.08em] uppercase', i === 0 ? 'bg-zentry-yellow text-zentry-void' : 'bg-zentry-void text-zentry-light']}>
+                {game.status}
+              </span>
+              <h3 class="zentry-display mt-4 text-4xl text-zentry-void sm:text-5xl">
+                {game.title}
+              </h3>
+              <p class="mt-3 font-mono text-xs leading-relaxed text-zentry-void/75 sm:text-sm">
+                {game.summary}
+              </p>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a
+                href={game.href}
+                class="inline-flex min-h-[42px] items-center rounded-full bg-zentry-void px-5 font-mono text-[11px] font-bold tracking-[0.06em] text-zentry-light uppercase transition-colors hover:bg-zentry-violet hover:text-zentry-white"
+              >
+                Read Details
+              </a>
+              <a
+                href={game.external}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[42px] items-center rounded-full border border-zentry-void/25 px-5 font-mono text-[11px] font-bold tracking-[0.06em] text-zentry-void uppercase transition-colors hover:border-zentry-void hover:bg-zentry-white"
+              >
+                Launch ↗
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Tech Stack Matrix -->
+  <section class="bg-zentry-light px-6 pt-4 pb-20 sm:px-10">
+    <div class="mx-auto max-w-[1440px]">
+      <div class="mb-10">
+        <span class="font-mono text-[11px] font-bold tracking-[0.14em] text-zentry-violet uppercase">
+          How We Build &amp; Ship
+        </span>
+        <h2 class="zentry-display mt-2 text-5xl text-zentry-void sm:text-6xl">
+          Studio Tech Stack
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {stackMatrix.map((group, idx) => (
+          <div class:list={[idx % 2 === 0 ? 'bg-zentry-card' : 'bg-zentry-card-alt', 'rounded-[14.4px] p-6']}>
+            <span class:list={['inline-flex rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-[0.08em] uppercase', group.pill]}>
+              {group.layer}
+            </span>
+            <ul class="mt-5 flex flex-col gap-2.5 font-mono text-xs text-zentry-void/80">
+              {group.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Principles Band -->
+  <section class="bg-zentry-light px-6 pt-4 pb-24 sm:px-10">
+    <div class="mx-auto max-w-[1440px]">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {principles.map((step) => (
+          <div class="rounded-[7.2px] bg-zentry-void p-8 text-zentry-white">
+            <span class="font-mono text-xs font-bold tracking-[0.12em] text-zentry-yellow">
+              PRINCIPLE {step.code}
+            </span>
+            <h3 class="zentry-display mt-4 text-4xl text-zentry-white">
+              {step.title}
+            </h3>
+            <p class="mt-3 font-mono text-xs leading-relaxed text-zentry-light/75">
+              {step.desc}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <!-- Contact Form (Hidden Email via Free Web3Forms Endpoint) -->
+  <section id="contact" class="bg-zentry-light px-4 pt-4 pb-24 sm:px-9">
+    <div class="mx-auto max-w-[1440px] rounded-[14.4px] bg-zentry-void px-6 py-16 text-zentry-white sm:px-12 lg:py-20">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <span class="font-mono text-[11px] font-bold tracking-[0.14em] text-zentry-yellow uppercase">
+            Contact Kiyopon
+          </span>
+          <h2 class="zentry-display mt-3 text-5xl text-zentry-white sm:text-6xl">
+            Say hi or send feedback.
+          </h2>
+          <p class="mt-4 max-w-sm font-mono text-xs leading-relaxed text-zentry-light/75 sm:text-sm">
+            Found a bug in AniDecode or Warm the Cat, have a puzzle idea, or want to collaborate? Send a message directly using this form — your email stays private and mine stays hidden from spam bots.
+          </p>
+        </div>
+
+        <form
+          id="kiyopon-contact-form"
+          action="https://api.web3forms.com/submit"
+          method="POST"
+          class="flex flex-col gap-5 lg:col-span-7"
+          data-configured={web3FormsKey ? 'true' : 'false'}
+        >
+          {web3FormsKey && <input type="hidden" name="access_key" value={web3FormsKey} />}
+          <input type="hidden" name="subject" value="New message from Kiyopon Productions" />
+          <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <label class="flex flex-col gap-2">
+              <span class="font-mono text-[11px] font-bold tracking-[0.1em] text-zentry-light/75 uppercase">Name</span>
+              <input
+                type="text"
+                name="name"
+                required
+                placeholder="Your name"
+                class="min-h-[48px] rounded-[7.2px] border border-white/20 bg-white/[0.06] px-4 font-mono text-sm text-zentry-white placeholder:text-white/35 focus:border-zentry-yellow focus:outline-none"
+              />
+            </label>
+            <label class="flex flex-col gap-2">
+              <span class="font-mono text-[11px] font-bold tracking-[0.1em] text-zentry-light/75 uppercase">Email</span>
+              <input
+                type="email"
+                name="email"
+                required
+                placeholder="you@example.com"
+                class="min-h-[48px] rounded-[7.2px] border border-white/20 bg-white/[0.06] px-4 font-mono text-sm text-zentry-white placeholder:text-white/35 focus:border-zentry-yellow focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-2">
+            <span class="font-mono text-[11px] font-bold tracking-[0.1em] text-zentry-light/75 uppercase">Message</span>
+            <textarea
+              name="message"
+              rows="5"
+              required
+              placeholder="Tell me what's on your mind..."
+              class="rounded-[7.2px] border border-white/20 bg-white/[0.06] px-4 py-3 font-mono text-sm text-zentry-white placeholder:text-white/35 focus:border-zentry-yellow focus:outline-none"
+            ></textarea>
+          </label>
+
+          <div class="flex flex-wrap items-center gap-4 pt-1">
+            <button
+              type="submit"
+              class="zentry-roll-btn inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full bg-zentry-yellow px-8 font-mono text-xs font-bold tracking-[0.08em] text-zentry-void uppercase hover:rounded-[8px] hover:bg-zentry-white"
+            >
+              <span class="zentry-roll-wrap">
+                <span class="zentry-roll-primary">Send Message</span>
+                <span class="zentry-roll-secondary" aria-hidden="true">Send Message</span>
+              </span>
+              <span aria-hidden="true" class="zentry-roll-arrow">↗</span>
+            </button>
+            <p id="contact-form-status" aria-live="polite" class="font-mono text-xs text-zentry-light/70"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function initContactForm(): void {
+      const form = document.getElementById('kiyopon-contact-form') as HTMLFormElement | null;
+      const status = document.getElementById('contact-form-status');
+      if (!form || !status || form.dataset.bound === 'true') return;
+      form.dataset.bound = 'true';
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (form.dataset.configured !== 'true') {
+          status.textContent = 'Form ready — add PUBLIC_WEB3FORMS_KEY to enable live email delivery.';
+          return;
+        }
+        status.textContent = 'Sending...';
+        try {
+          const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+          const data = await res.json();
+          if (data.success) {
+            form.reset();
+            status.textContent = 'Message sent! Thanks for reaching out.';
+          } else {
+            status.textContent = 'Could not send right now. Please try again.';
+          }
+        } catch {
+          status.textContent = 'Network error — please try again.';
+        }
+      });
+    }
+
+    document.addEventListener('astro:page-load', initContactForm);
+  </script>
+</BaseLayout>

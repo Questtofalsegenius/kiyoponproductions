@@ -1,0 +1,176 @@
+---
+import AudioToggle from './AudioToggle.astro';
+
+const pathname = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/games', label: 'GAMES', active: pathname.startsWith('/games') },
+  { href: '/about', label: 'ABOUT', active: pathname.startsWith('/about') },
+];
+---
+
+<header
+  id="zentry-header"
+  class="zentry-nav fixed inset-x-3 top-3 z-50 sm:inset-x-6 sm:top-4"
+>
+  <div class="relative mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
+    <!-- Curved floating pill backdrop (.nav__bg, 0.2s opacity transition) -->
+    <div
+      class="zentry-nav-bg pointer-events-none absolute inset-0 rounded-full border border-white/15 bg-black/82 shadow-lg backdrop-blur-xl"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Left: Sharp White Brand Mark + Dual-line Rollover Pill -->
+    <div class="relative z-10 flex items-center gap-4">
+      <a
+        href="/"
+        aria-label="Kiyopon Productions home"
+        class="inline-flex min-h-[44px] items-center text-white transition-opacity duration-200 hover:opacity-80"
+      >
+        <svg viewBox="0 0 64 64" class="h-7 w-7" aria-hidden="true">
+          <polygon points="12,12 52,12 32,34" fill="#ffffff" />
+          <polygon points="12,52 52,52 32,30" fill="#dfdff2" opacity="0.88" />
+          <polygon points="27,32 32,27 37,32 32,37" fill="#edff66" />
+        </svg>
+      </a>
+
+      <a
+        href="/games"
+        class="zentry-roll-btn inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-zentry-white px-4 py-1.5 font-mono text-[10px] font-bold tracking-[0.08em] text-zentry-void uppercase hover:rounded-[8px] hover:bg-zentry-yellow sm:text-[11px]"
+      >
+        <span class="zentry-roll-wrap">
+          <span class="zentry-roll-primary">PRODUCTS</span>
+          <span class="zentry-roll-secondary" aria-hidden="true">PRODUCTS</span>
+        </span>
+        <span aria-hidden="true" class="zentry-roll-arrow text-[9px]">▾</span>
+      </a>
+    </div>
+
+    <!-- Right: Minimal Uppercase Links + Audio Equalizer -->
+    <div class="relative z-10 flex items-center gap-4 sm:gap-7">
+      <nav aria-label="Primary navigation" class="hidden items-center gap-4 sm:flex sm:gap-6">
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            aria-current={link.active ? 'page' : undefined}
+            class:list={[
+              'inline-flex min-h-[36px] items-center rounded-full px-3.5 font-mono text-[10px] font-semibold tracking-[0.12em] uppercase transition-colors duration-[50ms] sm:text-[11px]',
+              link.active
+                ? 'border border-zentry-yellow text-zentry-yellow'
+                : 'border border-transparent text-white/90 hover:border-white/30 hover:text-zentry-yellow',
+            ]}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <AudioToggle />
+
+      <button
+        type="button"
+        id="zentry-menu-btn"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="zentry-menu-drawer"
+        class="inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full bg-white/15 font-mono text-xs font-bold text-white backdrop-blur-md transition-colors duration-200 hover:bg-zentry-yellow hover:text-zentry-void sm:hidden"
+      >
+        <span data-menu-icon>≡</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <nav
+    id="zentry-menu-drawer"
+    aria-label="Mobile navigation"
+    class="mx-3 mt-1 hidden rounded-2xl border border-white/15 bg-black/95 p-4 backdrop-blur-xl sm:hidden"
+  >
+    <div class="flex flex-col gap-1">
+      <a href="/" class="flex min-h-[48px] items-center justify-between rounded-xl px-4 font-display text-3xl font-extrabold text-white uppercase transition-colors hover:bg-white/10">HOME</a>
+      <a href="/games" class="flex min-h-[48px] items-center justify-between rounded-xl px-4 font-display text-3xl font-extrabold text-white uppercase transition-colors hover:bg-white/10">GAMES</a>
+      <a href="/about" class="flex min-h-[48px] items-center justify-between rounded-xl px-4 font-display text-3xl font-extrabold text-white uppercase transition-colors hover:bg-white/10">ABOUT</a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  declare global {
+    interface Window {
+      __zentryHeaderCleanup?: () => void;
+    }
+  }
+
+  function initHeader(): void {
+    if (window.__zentryHeaderCleanup) {
+      window.__zentryHeaderCleanup();
+      window.__zentryHeaderCleanup = undefined;
+    }
+
+    const header = document.getElementById('zentry-header');
+    const btn = document.getElementById('zentry-menu-btn');
+    const drawer = document.getElementById('zentry-menu-drawer');
+    const icon = btn?.querySelector('[data-menu-icon]');
+    if (!header) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lastY = window.scrollY;
+    const solidThreshold = 60;
+    const hideThreshold = 900;
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      const direction = y - lastY;
+
+      header.classList.toggle('has-solid-bg', y > solidThreshold);
+
+      if (prefersReduced) {
+        header.classList.remove('is-hidden');
+        lastY = y;
+        return;
+      }
+
+      const drawerClosed = !drawer || drawer.classList.contains('hidden');
+      if (y >= hideThreshold && direction > 8 && drawerClosed) {
+        header.classList.add('is-hidden');
+      } else if (direction < -8 || y < hideThreshold) {
+        header.classList.remove('is-hidden');
+      }
+
+      lastY = y;
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.__zentryHeaderCleanup = () => window.removeEventListener('scroll', onScroll);
+
+    if (!btn || !drawer) return;
+    const close = () => {
+      drawer.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+      if (icon) icon.textContent = '≡';
+    };
+    close();
+
+    if (btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+    btn.addEventListener('click', () => {
+      const open = !drawer.classList.contains('hidden');
+      if (open) close();
+      else {
+        drawer.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (icon) icon.textContent = '×';
+      }
+    });
+    drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+  }
+
+  document.addEventListener('astro:page-load', initHeader);
+  document.addEventListener('astro:before-swap', () => {
+    if (window.__zentryHeaderCleanup) {
+      window.__zentryHeaderCleanup();
+      window.__zentryHeaderCleanup = undefined;
+    }
+  });
+</script>

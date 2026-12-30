@@ -1,0 +1,134 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import StatusBadge from './hud/StatusBadge.astro';
+
+interface Props {
+  game: CollectionEntry<'games'>;
+  variant?: 'wide' | 'tall' | 'default';
+  surface?: 'primary' | 'alt';
+  class?: string;
+}
+
+const {
+  game,
+  variant = 'default',
+  surface = 'primary',
+  class: className = '',
+} = Astro.props;
+
+const {
+  title,
+  codeName,
+  tagline,
+  genre,
+  platform,
+  status,
+  cover,
+  coverAlt,
+  releaseYear,
+} = game.data;
+
+const isWide = variant === 'wide';
+const isTall = variant === 'tall';
+const surfaceClass = surface === 'alt' ? 'zentry-card-light-alt' : 'zentry-card-light';
+---
+
+<article
+  data-game-card
+  data-platforms={platform.join(',')}
+  data-status={status}
+  class:list={[
+    surfaceClass,
+    'group relative z-0 flex h-full min-w-0 flex-col overflow-hidden text-zentry-void hover:z-10 hover:bg-zentry-white',
+    className,
+  ]}
+>
+  <a
+    href={`/games/${game.id}`}
+    class:list={[
+      'flex h-full min-w-0 w-full flex-col focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-zentry-violet',
+      isWide ? 'lg:flex-row' : 'flex-col',
+    ]}
+  >
+    <!-- Text Column -->
+    <div
+      class:list={[
+        'flex min-w-0 flex-col justify-between gap-6 p-6 sm:p-8',
+        isWide ? 'lg:w-[44%] lg:p-10' : 'w-full',
+      ]}
+    >
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="min-w-0 break-words font-mono text-[11px] font-medium tracking-[0.06em] text-zentry-void/60 uppercase">
+            {codeName} · {platform.join(' / ')}
+          </span>
+          <span class="shrink-0">
+            <StatusBadge status={status} tone="light" />
+          </span>
+        </div>
+
+        <h3
+          class:list={[
+            'zentry-display mt-5 text-zentry-void transition-colors duration-300 ease-[cubic-bezier(0.165,0.84,0.44,1)] group-hover:text-zentry-violet',
+            isWide ? 'text-5xl sm:text-6xl lg:text-7xl' : isTall ? 'text-5xl sm:text-6xl' : 'text-4xl sm:text-5xl',
+          ]}
+        >
+          {title}
+        </h3>
+
+        <p class="mt-4 max-w-md font-mono text-xs leading-relaxed text-zentry-void/75 sm:text-[13px]">
+          {tagline}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <span class="zentry-roll-btn inline-flex min-h-[40px] items-center gap-2 rounded-full bg-zentry-void px-5 font-mono text-[11px] font-bold tracking-[0.06em] text-zentry-light uppercase group-hover:rounded-[8px] group-hover:bg-zentry-violet group-hover:text-zentry-white">
+          <span class="zentry-roll-wrap">
+            <span class="zentry-roll-primary">Open</span>
+            <span class="zentry-roll-secondary" aria-hidden="true">Open</span>
+          </span>
+          <span aria-hidden="true" class="zentry-roll-arrow">↗</span>
+        </span>
+        <span class="font-mono text-[11px] tracking-[0.04em] text-zentry-void/55 uppercase">
+          {genre.slice(0, 2).join(' · ')}{releaseYear ? ` · ${releaseYear}` : ''}
+        </span>
+      </div>
+    </div>
+
+    <!-- Media Area -->
+    <div
+      transition:name={`game-cover-${game.id}`}
+      class:list={[
+        'relative flex items-center justify-center overflow-hidden bg-[#0b0708]',
+        isWide
+          ? 'aspect-[16/9] lg:aspect-auto lg:min-h-[360px] lg:w-[56%]'
+          : isTall
+            ? 'mt-auto aspect-[16/9] w-full'
+            : 'mt-auto aspect-[16/9] w-full',
+      ]}
+    >
+      {cover ? (
+        <Image
+          src={cover}
+          alt={coverAlt ?? `${title} cover art`}
+          widths={isWide ? [640, 960, 1280] : [480, 760]}
+          sizes={isWide ? '(max-width: 1024px) 100vw, 56vw' : '(max-width: 768px) 100vw, 50vw'}
+          class="h-full w-full object-contain object-center transition-transform duration-700 ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-safe:group-hover:scale-[1.03]"
+        />
+      ) : (
+        <div class="metrics-indigo-gradient flex h-full w-full flex-col items-center justify-center p-8 text-center text-zentry-light">
+          <span class="font-mono text-[10px] tracking-[0.16em] text-zentry-yellow uppercase">
+            Preview Pending
+          </span>
+          <span class="zentry-display mt-2 text-5xl text-zentry-light sm:text-6xl">
+            {codeName}
+          </span>
+          <span class="mt-2 font-mono text-[11px] text-zentry-light/65 uppercase">
+            Active Production
+          </span>
+        </div>
+      )}
+    </div>
+  </a>
+</article>

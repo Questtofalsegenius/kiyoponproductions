@@ -1,0 +1,233 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<button
+  type="button"
+  id="hud-audio-toggle"
+  transition:persist="hud-audio-toggle"
+  aria-label="Toggle ambient audio"
+  aria-pressed="false"
+  data-audio-state="muted"
+  class:list={[
+    'group inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full bg-transparent px-2 text-white/90 transition-colors hover:text-zentry-yellow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zentry-yellow',
+    className,
+  ]}
+>
+  <span class="flex h-3.5 items-end gap-[3px]" aria-hidden="true">
+    <span class="hud-eq-bar h-[4px] w-[2px] rounded-full bg-current transition-all duration-200"></span>
+    <span class="hud-eq-bar h-[4px] w-[2px] rounded-full bg-current transition-all duration-200"></span>
+    <span class="hud-eq-bar h-[4px] w-[2px] rounded-full bg-current transition-all duration-200"></span>
+    <span class="hud-eq-bar h-[4px] w-[2px] rounded-full bg-current transition-all duration-200"></span>
+  </span>
+  <span class="sr-only" data-audio-label>Audio off</span>
+</button>
+
+<style>
+  @reference "../../styles/global.css";
+
+  @keyframes eq-bounce {
+    0%, 100% {
+      height: 3px;
+    }
+    50% {
+      height: 14px;
+    }
+  }
+
+  #hud-audio-toggle[data-audio-state='on'] {
+    @apply text-zentry-yellow;
+  }
+
+  #hud-audio-toggle[data-audio-state='on'] .hud-eq-bar {
+    animation: eq-bounce 0.85s ease-in-out infinite;
+  }
+
+  #hud-audio-toggle[data-audio-state='on'] .hud-eq-bar:nth-child(2) {
+    animation-delay: 0.16s;
+    animation-duration: 0.72s;
+  }
+
+  #hud-audio-toggle[data-audio-state='on'] .hud-eq-bar:nth-child(3) {
+    animation-delay: 0.32s;
+    animation-duration: 1.02s;
+  }
+
+  #hud-audio-toggle[data-audio-state='on'] .hud-eq-bar:nth-child(4) {
+    animation-delay: 0.12s;
+    animation-duration: 0.8s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #hud-audio-toggle[data-audio-state='on'] .hud-eq-bar {
+      animation: none;
+      height: 10px;
+    }
+  }
+</style>
+
+<script>
+  interface HudAudioState {
+    enabled: boolean;
+    ctx: AudioContext | null;
+    masterGain: GainNode | null;
+    delegatedAttached: boolean;
+  }
+
+  const win = window as unknown as { __kiyoponAudio?: HudAudioState };
+
+  function getAudioState(): HudAudioState {
+    if (!win.__kiyoponAudio) {
+      win.__kiyoponAudio = { enabled: false, ctx: null, masterGain: null, delegatedAttached: false };
+    }
+    return win.__kiyoponAudio;
+  }
+
+  function ensureContext(state: HudAudioState): AudioContext | null {
+    if (state.ctx) return state.ctx;
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+
+    const ctx = new AudioCtx();
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(240, ctx.currentTime);
+    filter.Q.setValueAtTime(2.0, ctx.currentTime);
+
+    const oscA = ctx.createOscillator();
+    oscA.type = 'sawtooth';
+    oscA.frequency.setValueAtTime(55, ctx.currentTime);
+
+    const oscB = ctx.createOscillator();
+    oscB.type = 'triangle';
+    oscB.frequency.setValueAtTime(82.41, ctx.currentTime);
+
+    const oscGainA = ctx.createGain();
+    oscGainA.gain.setValueAtTime(0.16, ctx.currentTime);
+    const oscGainB = ctx.createGain();
+    oscGainB.gain.setValueAtTime(0.12, ctx.currentTime);
+
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(0.12, ctx.currentTime);
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.setValueAtTime(80, ctx.currentTime);
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    oscA.connect(oscGainA);
+    oscB.connect(oscGainB);
+    oscGainA.connect(filter);
+    oscGainB.connect(filter);
+    filter.connect(masterGain);
+    masterGain.connect(ctx.destination);
+
+    oscA.start();
+    oscB.start();
+    lfo.start();
+
+    state.ctx = ctx;
+    state.masterGain = masterGain;
+    return ctx;
+  }
+
+  function playUiTick(kind: 'hover' | 'click' | 'toggle'): void {
+    const state = getAudioState();
+    if (!state.enabled || !state.ctx || state.ctx.state !== 'running') return;
+
+    const now = state.ctx.currentTime;
+    const osc = state.ctx.createOscillator();
+    const gain = state.ctx.createGain();
+
+    if (kind === 'hover') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1040, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.03);
+      gain.gain.setValueAtTime(0.02, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+      osc.connect(gain);
+      gain.connect(state.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.04);
+      return;
+    }
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(kind === 'toggle' ? 440 : 520, now);
+    osc.frequency.exponentialRampToValueAtTime(kind === 'toggle' ? 880 : 220, now + 0.06);
+    gain.gain.setValueAtTime(kind === 'toggle' ? 0.05 : 0.03, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    osc.connect(gain);
+    gain.connect(state.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  }
+
+  function syncButtonUI(btn: HTMLElement | null, enabled: boolean): void {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(enabled));
+    btn.setAttribute('data-audio-state', enabled ? 'on' : 'muted');
+    const label = btn.querySelector('[data-audio-label]');
+    if (label) label.textContent = enabled ? 'Audio on' : 'Audio off';
+  }
+
+  function initAudioToggle(): void {
+    const state = getAudioState();
+    const btn = document.getElementById('hud-audio-toggle');
+    syncButtonUI(btn, state.enabled);
+
+    if (btn && btn.dataset.audioBound !== 'true') {
+      btn.dataset.audioBound = 'true';
+      btn.addEventListener('click', () => {
+        const ctx = ensureContext(state);
+        if (!ctx || !state.masterGain) return;
+
+        state.enabled = !state.enabled;
+        const now = ctx.currentTime;
+
+        if (state.enabled) {
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          state.masterGain.gain.cancelScheduledValues(now);
+          state.masterGain.gain.setValueAtTime(Math.max(state.masterGain.gain.value, 0.0001), now);
+          state.masterGain.gain.exponentialRampToValueAtTime(0.05, now + 0.25);
+          playUiTick('toggle');
+        } else {
+          state.masterGain.gain.cancelScheduledValues(now);
+          state.masterGain.gain.setValueAtTime(Math.max(state.masterGain.gain.value, 0.0001), now);
+          state.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        }
+
+        syncButtonUI(btn, state.enabled);
+      });
+    }
+
+    if (!state.delegatedAttached) {
+      state.delegatedAttached = true;
+      document.addEventListener(
+        'pointerenter',
+        (event) => {
+          const target = event.target instanceof Element ? event.target : null;
+          if (target?.closest('a, button') && !target.closest('#hud-audio-toggle')) playUiTick('hover');
+        },
+        true
+      );
+      document.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target instanceof Element ? event.target : null;
+          if (target?.closest('a, button') && !target.closest('#hud-audio-toggle')) playUiTick('click');
+        },
+        true
+      );
+    }
+  }
+
+  document.addEventListener('astro:page-load', initAudioToggle);
+</script>

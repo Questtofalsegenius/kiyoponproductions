@@ -1,0 +1,483 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/hud/StatusBadge.astro';
+
+export async function getStaticPaths() {
+  const games = (await getCollection('games')).sort((a, b) => a.data.order - b.data.order);
+  return games.map((game, index) => ({
+    params: { id: game.id },
+    props: {
+      game,
+      prevGame: index > 0 ? games[index - 1] : games[games.length - 1],
+      nextGame: index < games.length - 1 ? games[index + 1] : games[0],
+    },
+  }));
+}
+
+const { game, prevGame, nextGame } = Astro.props;
+const { Content } = await render(game);
+
+const {
+  title,
+  codeName,
+  tagline,
+  genre,
+  platform,
+  status,
+  stack,
+  cover,
+  coverAlt,
+  screenshots,
+  playUrl,
+  repoUrl,
+  releaseYear,
+  features,
+} = game.data;
+
+// Per-game authentic visual themes (static class maps for Tailwind CSS v4)
+const GAME_THEMES = {
+  'warm-the-cat': {
+    themeAttr: 'warm-the-cat',
+    layoutTheme: 'light' as const,
+    heroBg: 'bg-[#ffe4f0] text-[#3d3d3d]',
+    heroBackBtn: 'bg-[#b02e4e] text-white hover:bg-[#3d3d3d]',
+    heroCode: 'text-[#b02e4e]',
+    heroMeta: 'border-[#3d3d3d]/20 bg-white/80 text-[#3d3d3d]',
+    heroTitle: 'text-[#3d3d3d]',
+    heroTagline: 'text-[#3d3d3d]/85',
+    badgeTone: 'light' as const,
+    pageBg: 'bg-[#ffe4f0] text-[#3d3d3d]',
+    coverFrame: 'border-2 border-[#3d3d3d]/15 bg-white shadow-sm rounded-[24px]',
+    sectionCard: 'bg-white border border-[#d8d8d8] text-[#3d3d3d] rounded-[24px]',
+    sectionLabel: 'text-[#b02e4e]',
+    featureItem: 'bg-[#fff3f8] border border-[#f5c8dc]',
+    featureNum: 'text-[#b02e4e]',
+    featureText: 'text-[#3d3d3d]',
+    galleryLabel: 'text-[#3d3d3d]/75',
+    shotCard: 'bg-white border border-[#d8d8d8] rounded-[20px]',
+    shotCaption: 'text-[#3d3d3d]/75',
+    asideCard: 'bg-white border-2 border-[#b02e4e]/25 text-[#3d3d3d] rounded-[24px] shadow-sm',
+    asideRule: 'border-[#d8d8d8]',
+    asideHead: 'text-[#3d3d3d]/65',
+    asideCode: 'text-[#b02e4e]',
+    ctaPrimary: 'bg-[#b02e4e] text-white hover:bg-[#3d3d3d]',
+    ctaSecondary: 'border border-[#3d3d3d]/25 text-[#3d3d3d] hover:border-[#b02e4e] hover:text-[#b02e4e]',
+    dlKey: 'text-[#3d3d3d]/65',
+    dlVal: 'text-[#3d3d3d]',
+    chipPlat: 'border-[#3d3d3d]/20 text-[#3d3d3d]',
+    chipGenre: 'bg-[#ffe4f0] text-[#3d3d3d]',
+    chipStack: 'bg-[#b02e4e]/10 text-[#b02e4e]',
+    navBorder: 'border-[#3d3d3d]/15',
+    navCard: 'bg-white border border-[#d8d8d8] text-[#3d3d3d] hover:border-[#b02e4e] rounded-[20px]',
+    navMeta: 'text-[#b02e4e]',
+    navBtn: 'bg-[#b02e4e] text-white group-hover:bg-[#3d3d3d]',
+  },
+  anidecode: {
+    themeAttr: 'anidecode',
+    layoutTheme: 'dark' as const,
+    heroBg: 'bg-[#0a080c] text-[#f5f2f7]',
+    heroBackBtn: 'bg-[#ffe600] text-[#0a080c] hover:bg-white',
+    heroCode: 'text-[#ffe600]',
+    heroMeta: 'border-white/20 bg-white/5 text-[#f5f2f7]',
+    heroTitle: 'text-white',
+    heroTagline: 'text-[#d4ced8]',
+    badgeTone: 'dark' as const,
+    pageBg: 'bg-[#0a080c] text-[#f5f2f7]',
+    coverFrame: 'border-2 border-[#ffe600]/45 bg-[#090606] rounded-[16px]',
+    sectionCard: 'bg-[#141016] border border-white/12 text-[#f5f2f7] rounded-[16px]',
+    sectionLabel: 'text-[#ffe600]',
+    featureItem: 'bg-[#0a080c] border border-white/10',
+    featureNum: 'text-[#ff003c]',
+    featureText: 'text-[#f5f2f7]',
+    galleryLabel: 'text-[#d4ced8]',
+    shotCard: 'bg-[#141016] border border-white/12 rounded-[14px]',
+    shotCaption: 'text-[#c8c2cc]',
+    asideCard: 'bg-[#141016] border-2 border-[#ffe600]/35 text-[#f5f2f7] rounded-[16px]',
+    asideRule: 'border-white/12',
+    asideHead: 'text-[#c8c2cc]',
+    asideCode: 'text-[#ffe600]',
+    ctaPrimary: 'bg-[#ffe600] text-[#0a080c] hover:bg-[#ff003c] hover:text-white',
+    ctaSecondary: 'border border-white/25 text-white hover:border-[#ffe600] hover:text-[#ffe600]',
+    dlKey: 'text-[#a8a0ad]',
+    dlVal: 'text-white',
+    chipPlat: 'border-white/20 text-[#f5f2f7]',
+    chipGenre: 'bg-[#ff003c]/20 text-[#ff8aa3]',
+    chipStack: 'bg-[#ffe600]/12 text-[#ffe600]',
+    navBorder: 'border-white/12',
+    navCard: 'bg-[#141016] border border-white/15 text-white hover:border-[#ffe600] rounded-[16px]',
+    navMeta: 'text-[#ffe600]',
+    navBtn: 'bg-[#ffe600] text-[#0a080c] group-hover:bg-white',
+  },
+} as const;
+
+const t = GAME_THEMES[game.id as keyof typeof GAME_THEMES] ?? GAME_THEMES.anidecode;
+---
+
+<BaseLayout
+  title={`${title} [${codeName}] — Kiyopon Productions`}
+  description={tagline}
+  image={cover?.src}
+  theme={t.layoutTheme}
+>
+  <div data-game-theme={t.themeAttr} class={t.pageBg}>
+    <!-- Game-Themed Hero Banner -->
+    <section class:list={['px-6 pt-28 pb-10 sm:px-10', t.heroBg]}>
+      <div class="mx-auto max-w-[1440px]">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <a
+            href="/games"
+            class:list={['inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 font-mono text-[11px] font-bold tracking-[0.06em] uppercase transition-colors', t.heroBackBtn]}
+          >
+            <span aria-hidden="true">←</span>
+            <span>Back to Archive</span>
+          </a>
+          <span class:list={['font-mono text-xs font-bold tracking-[0.12em] uppercase', t.heroCode]}>
+            {codeName}
+          </span>
+        </div>
+
+        <div class="mb-4 flex flex-wrap items-center gap-2.5">
+          <StatusBadge status={status} size="md" tone={t.badgeTone} />
+          {releaseYear && (
+            <span class:list={['rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase', t.heroMeta]}>
+              {releaseYear}
+            </span>
+          )}
+        </div>
+
+        <h1 class:list={['zentry-display text-[clamp(3.5rem,9vw,7rem)]', t.heroTitle]}>
+          {title}
+        </h1>
+        <p class:list={['mt-4 max-w-2xl font-mono text-sm leading-relaxed sm:text-base', t.heroTagline]}>
+          {tagline}
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Themed Dossier Body -->
+    <article class="px-6 py-10 sm:px-10 lg:py-14">
+      <div class="mx-auto max-w-[1440px]">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <!-- Left Content -->
+          <div class="flex flex-col gap-8 lg:col-span-8">
+            <div
+              transition:name={`game-cover-${game.id}`}
+              class:list={['overflow-hidden', t.coverFrame]}
+            >
+              {cover ? (
+                <Image
+                  src={cover}
+                  alt={coverAlt ?? `${title} key art`}
+                  widths={[640, 960, 1280]}
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  class="aspect-[16/9] w-full object-contain"
+                />
+              ) : null}
+            </div>
+
+            {features.length > 0 && (
+              <section class:list={['p-6 sm:p-8', t.sectionCard]}>
+                <h2 class:list={['font-mono text-[11px] font-bold tracking-[0.14em] uppercase', t.sectionLabel]}>
+                  Core Features
+                </h2>
+                <ul class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {features.map((feat, idx) => (
+                    <li class:list={['flex items-start gap-3 rounded-[10px] p-4', t.featureItem]}>
+                      <span class:list={['shrink-0 font-mono text-xs font-bold', t.featureNum]}>
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span class:list={['font-mono text-xs leading-relaxed sm:text-[13px]', t.featureText]}>
+                        {feat}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section class:list={['p-6 sm:p-8', t.sectionCard]}>
+              <h2 class:list={['mb-5 font-mono text-[11px] font-bold tracking-[0.14em] uppercase', t.sectionLabel]}>
+                Field Report
+              </h2>
+              <div class="dossier-prose">
+                <Content />
+              </div>
+            </section>
+
+            {screenshots.length > 0 && (
+              <section>
+                <div class="mb-4 flex items-center justify-between">
+                  <h2 class:list={['font-mono text-[11px] font-bold tracking-[0.14em] uppercase', t.galleryLabel]}>
+                    Visual Archive
+                  </h2>
+                  <span class:list={['font-mono text-[11px] uppercase', t.galleryLabel]}>
+                    {String(screenshots.length).padStart(2, '0')} Captures
+                  </span>
+                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {screenshots.map((shot) => (
+                    <figure class:list={['overflow-hidden', t.shotCard]}>
+                      <Image
+                        src={shot.src}
+                        alt={shot.alt}
+                        widths={[480, 800]}
+                        sizes="(max-width: 640px) 100vw, 50vw"
+                        class="aspect-[16/10] w-full object-cover"
+                      />
+                      <figcaption class:list={['px-4 py-3 font-mono text-[11px]', t.shotCaption]}>
+                        {shot.alt}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          <!-- Right Sticky Specs Card -->
+          <aside class="lg:col-span-4">
+            <div class:list={['sticky top-24 flex flex-col gap-5 p-6', t.asideCard]}>
+              <div class:list={['flex items-center justify-between border-b pb-3', t.asideRule]}>
+                <span class:list={['font-mono text-[11px] font-bold tracking-[0.12em] uppercase', t.asideHead]}>
+                  Specifications
+                </span>
+                <span class:list={['font-mono text-xs font-bold', t.asideCode]}>{codeName}</span>
+              </div>
+
+              {(playUrl || repoUrl) && (
+                <div class="flex flex-col gap-3">
+                  {playUrl && (
+                    <a
+                      href={playUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class:list={['inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-colors', t.ctaPrimary]}
+                    >
+                      Launch Game ↗
+                    </a>
+                  )}
+                  {game.id === 'warm-the-cat' && (
+                    <a
+                      href="https://kiyoponkun.itch.io/warm-the-cat"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class:list={['inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-6 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-colors', t.ctaSecondary]}
+                    >
+                      Play on itch.io ↗
+                    </a>
+                  )}
+                  {repoUrl && (
+                    <a
+                      href={repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class:list={['inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 font-mono text-xs font-medium tracking-[0.08em] uppercase transition-colors', t.ctaSecondary]}
+                    >
+                      Source Repo ↗
+                    </a>
+                  )}
+                </div>
+              )}
+
+              <dl class:list={['flex flex-col divide-y font-mono text-xs', t.asideRule]}>
+                <div class="flex items-center justify-between gap-4 py-3">
+                  <dt class:list={['uppercase', t.dlKey]}>Status</dt>
+                  <dd><StatusBadge status={status} tone={t.badgeTone} /></dd>
+                </div>
+                {releaseYear && (
+                  <div class="flex items-center justify-between gap-4 py-3">
+                    <dt class:list={['uppercase', t.dlKey]}>Release</dt>
+                    <dd class={t.dlVal}>{releaseYear}</dd>
+                  </div>
+                )}
+                <div class="flex flex-col gap-2 py-3">
+                  <dt class:list={['uppercase', t.dlKey]}>Platforms</dt>
+                  <dd class="flex flex-wrap gap-1.5">
+                    {platform.map((p) => (
+                      <span class:list={['rounded-full border px-2.5 py-1 text-[10px] uppercase', t.chipPlat]}>
+                        {p}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+                <div class="flex flex-col gap-2 py-3">
+                  <dt class:list={['uppercase', t.dlKey]}>Genres</dt>
+                  <dd class="flex flex-wrap gap-1.5">
+                    {genre.map((g) => (
+                      <span class:list={['rounded-full px-2.5 py-1 text-[10px] uppercase', t.chipGenre]}>
+                        {g}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+                {stack.length > 0 && (
+                  <div class="flex flex-col gap-2 py-3">
+                    <dt class:list={['uppercase', t.dlKey]}>Tech Stack</dt>
+                    <dd class="flex flex-wrap gap-1.5">
+                      {stack.map((tech) => (
+                        <span class:list={['rounded-full px-2.5 py-1 text-[10px] uppercase', t.chipStack]}>
+                          {tech}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Adjacent Dossier Navigation -->
+        <nav aria-label="Adjacent game dossiers" class:list={['mt-14 border-t pt-8', t.navBorder]}>
+          {prevGame.id === nextGame.id ? (
+            <a
+              href={`/games/${nextGame.id}`}
+              class:list={['group flex flex-col justify-between p-6 transition-colors sm:flex-row sm:items-center sm:p-8', t.navCard]}
+            >
+              <div>
+                <span class:list={['font-mono text-[10px] font-bold tracking-[0.12em] uppercase', t.navMeta]}>
+                  Other Game · {nextGame.data.codeName}
+                </span>
+                <span class="zentry-display mt-2 block text-3xl sm:text-4xl">
+                  {nextGame.data.title}
+                </span>
+              </div>
+              <span class:list={['mt-4 inline-flex min-h-[42px] items-center gap-2 self-start rounded-full px-5 font-mono text-[11px] font-bold tracking-[0.06em] uppercase transition-colors sm:mt-0 sm:self-center', t.navBtn]}>
+                Open Dossier →
+              </span>
+            </a>
+          ) : (
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <a
+                href={`/games/${prevGame.id}`}
+                class:list={['group flex flex-col justify-between p-6 transition-colors', t.navCard]}
+              >
+                <span class:list={['font-mono text-[10px] font-bold tracking-[0.12em] uppercase', t.navMeta]}>
+                  ← Previous · {prevGame.data.codeName}
+                </span>
+                <span class="zentry-display mt-2 text-3xl">
+                  {prevGame.data.title}
+                </span>
+              </a>
+              <a
+                href={`/games/${nextGame.id}`}
+                class:list={['group flex flex-col justify-between p-6 text-left transition-colors sm:text-right', t.navCard]}
+              >
+                <span class:list={['font-mono text-[10px] font-bold tracking-[0.12em] uppercase', t.navMeta]}>
+                  Next · {nextGame.data.codeName} →
+                </span>
+                <span class="zentry-display mt-2 text-3xl">
+                  {nextGame.data.title}
+                </span>
+              </a>
+            </div>
+          )}
+        </nav>
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  @reference "../../styles/global.css";
+
+  /* Warm the Cat — authentic itch.io blush pink + white + #b02e4e rose-berry */
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(h2) {
+    @apply mt-8 mb-3 font-display text-3xl font-extrabold tracking-[-0.01em] text-[#3d3d3d] uppercase;
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(h3) {
+    @apply mt-6 mb-2 font-display text-2xl font-bold text-[#b02e4e] uppercase;
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(p),
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(ul),
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(ol) {
+    @apply mb-4 font-mono text-[13px] leading-relaxed text-[#3d3d3d]/85 sm:text-sm;
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(ul),
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(ol) {
+    @apply ml-5 space-y-2;
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(ul) { list-style-type: disc; }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(ol) { list-style-type: decimal; }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(strong) { @apply font-bold text-[#3d3d3d]; }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(code) {
+    @apply rounded bg-[#ffe4f0] px-1.5 py-0.5 font-mono text-xs text-[#b02e4e];
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(a) {
+    @apply text-[#b02e4e] underline underline-offset-4 transition-colors hover:text-[#3d3d3d];
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(table) {
+    @apply my-6 block w-full overflow-x-auto border-separate border-spacing-0 rounded-[14.4px] border border-[#f2c4d8] bg-[#fff7fb] font-mono text-xs sm:table sm:text-[13px];
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(thead) {
+    @apply bg-[#b02e4e] text-white;
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(thead tr:first-child th:first-child) { @apply rounded-tl-[13px]; }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(thead tr:first-child th:last-child) { @apply rounded-tr-[13px]; }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(th) {
+    @apply px-5 py-3.5 text-left text-[11px] font-bold tracking-[0.12em] uppercase whitespace-nowrap;
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(tbody tr:nth-child(even)) { @apply bg-[#ffe4f0]/45; }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(tbody tr) { @apply transition-colors duration-200 hover:bg-[#ffe4f0]/80; }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(td) {
+    @apply border-t border-[#f2c4d8]/70 px-5 py-3.5 align-top leading-relaxed text-[#3d3d3d];
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(td:first-child) {
+    @apply w-44 text-[11px] font-bold tracking-[0.04em] whitespace-nowrap text-[#b02e4e] uppercase;
+  }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(tbody tr:last-child td:first-child) { @apply rounded-bl-[13px]; }
+  [data-game-theme='warm-the-cat'] .dossier-prose :global(tbody tr:last-child td:last-child) { @apply rounded-br-[13px]; }
+
+  /* AniDecode — authentic dark halftone + #ffe600 electric yellow + #ff003c crimson */
+  [data-game-theme='anidecode'] {
+    background-image: radial-gradient(rgba(255, 230, 0, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(h2) {
+    @apply mt-8 mb-3 font-display text-3xl font-extrabold tracking-[-0.01em] text-white uppercase;
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(h3) {
+    @apply mt-6 mb-2 font-display text-2xl font-bold text-[#ffe600] uppercase;
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(p),
+  [data-game-theme='anidecode'] .dossier-prose :global(ul),
+  [data-game-theme='anidecode'] .dossier-prose :global(ol) {
+    @apply mb-4 font-mono text-[13px] leading-relaxed text-[#d4ced8] sm:text-sm;
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(ul),
+  [data-game-theme='anidecode'] .dossier-prose :global(ol) {
+    @apply ml-5 space-y-2;
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(ul) { list-style-type: disc; }
+  [data-game-theme='anidecode'] .dossier-prose :global(ol) { list-style-type: decimal; }
+  [data-game-theme='anidecode'] .dossier-prose :global(strong) { @apply font-bold text-white; }
+  [data-game-theme='anidecode'] .dossier-prose :global(code) {
+    @apply rounded bg-[#ffe600]/12 px-1.5 py-0.5 font-mono text-xs text-[#ffe600];
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(a) {
+    @apply text-[#ffe600] underline underline-offset-4 transition-colors hover:text-[#ff003c];
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(table) {
+    @apply my-6 block w-full overflow-x-auto border-separate border-spacing-0 rounded-[14.4px] border border-white/15 bg-[#0a080c] font-mono text-xs sm:table sm:text-[13px];
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(thead) {
+    @apply bg-[#ffe600] text-[#0a080c];
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(thead tr:first-child th:first-child) { @apply rounded-tl-[13px]; }
+  [data-game-theme='anidecode'] .dossier-prose :global(thead tr:first-child th:last-child) { @apply rounded-tr-[13px]; }
+  [data-game-theme='anidecode'] .dossier-prose :global(th) {
+    @apply px-5 py-3.5 text-left text-[11px] font-bold tracking-[0.12em] uppercase whitespace-nowrap;
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(tbody tr:nth-child(even)) { @apply bg-white/[0.03]; }
+  [data-game-theme='anidecode'] .dossier-prose :global(tbody tr) { @apply transition-colors duration-200 hover:bg-[#ffe600]/10; }
+  [data-game-theme='anidecode'] .dossier-prose :global(td) {
+    @apply border-t border-white/10 px-5 py-3.5 align-top leading-relaxed text-[#e8e3ec];
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(td:first-child) {
+    @apply w-44 text-[11px] font-bold tracking-[0.04em] whitespace-nowrap text-[#ffe600] uppercase;
+  }
+  [data-game-theme='anidecode'] .dossier-prose :global(tbody tr:last-child td:first-child) { @apply rounded-bl-[13px]; }
+  [data-game-theme='anidecode'] .dossier-prose :global(tbody tr:last-child td:last-child) { @apply rounded-br-[13px]; }
+</style>

@@ -1,0 +1,188 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import GameCard from './GameCard.astro';
+
+interface Props {
+  games: CollectionEntry<'games'>[];
+  showFilters?: boolean;
+}
+
+const { games, showFilters = true } = Astro.props;
+
+const platforms = ['ALL', 'Web', 'Android', 'CrazyGames', 'itch.io'] as const;
+const statuses = [
+  { value: 'ALL', label: 'ALL' },
+  { value: 'live', label: 'LIVE' },
+  { value: 'production', label: 'PRODUCTION' },
+] as const;
+
+const totalFormatted = String(games.length).padStart(2, '0');
+---
+
+<div data-game-grid-root>
+  {showFilters && (
+    <div class="mb-8 rounded-[14.4px] bg-zentry-card p-5 sm:p-6">
+      <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div class="flex flex-col gap-4">
+          <div>
+            <span class="mb-2 block font-mono text-[10px] font-bold tracking-[0.12em] text-zentry-void/60 uppercase">
+              Platform
+            </span>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Filter games by platform">
+              {platforms.map((plat, idx) => (
+                <button
+                  type="button"
+                  data-filter-platform={plat}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class:list={[
+                    'inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-4 font-mono text-[11px] font-bold tracking-[0.06em] uppercase transition-colors',
+                    idx === 0
+                      ? 'border-zentry-void bg-zentry-void text-zentry-white'
+                      : 'border-zentry-void/15 bg-zentry-light text-zentry-void/75 hover:border-zentry-void hover:text-zentry-void',
+                  ]}
+                >
+                  {plat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <span class="mb-2 block font-mono text-[10px] font-bold tracking-[0.12em] text-zentry-void/60 uppercase">
+              Status
+            </span>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Filter games by status">
+              {statuses.map((st, idx) => (
+                <button
+                  type="button"
+                  data-filter-status={st.value}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class:list={[
+                    'inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-4 font-mono text-[11px] font-bold tracking-[0.06em] uppercase transition-colors',
+                    idx === 0
+                      ? 'border-zentry-violet bg-zentry-violet text-zentry-white'
+                      : 'border-zentry-void/15 bg-zentry-light text-zentry-void/75 hover:border-zentry-violet hover:text-zentry-violet',
+                  ]}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 border-t border-zentry-void/10 pt-4 lg:flex-col lg:items-end lg:border-t-0 lg:pt-0">
+          <span
+            data-grid-count
+            data-total={games.length}
+            aria-live="polite"
+            class="rounded-full bg-zentry-yellow px-4 py-2 font-mono text-xs font-bold tracking-[0.08em] text-zentry-void uppercase"
+          >
+            {totalFormatted} / {totalFormatted} Titles
+          </span>
+          <button
+            type="button"
+            data-filter-reset
+            class="inline-flex min-h-[44px] cursor-pointer items-center font-mono text-[11px] font-medium tracking-[0.08em] text-zentry-void/65 uppercase underline underline-offset-4 transition-colors hover:text-zentry-violet"
+          >
+            Reset filters
+          </button>
+        </div>
+      </div>
+    </div>
+  )}
+
+  <div data-game-grid class="grid grid-cols-1 gap-6 md:grid-cols-2">
+    {games.map((game, i) => (
+      <GameCard game={game} surface={i % 2 === 1 ? 'alt' : 'primary'} />
+    ))}
+  </div>
+
+  <div
+    data-grid-empty
+    class="hidden rounded-[14.4px] bg-zentry-void p-12 text-center text-zentry-light"
+  >
+    <p class="font-mono text-xs font-bold tracking-[0.12em] text-zentry-yellow uppercase">
+      00 Matches Found
+    </p>
+    <p class="mt-3 font-mono text-sm text-zentry-light/75">
+      No games match the active platform and status filters.
+    </p>
+    <button
+      type="button"
+      data-filter-reset
+      class="mt-6 inline-flex min-h-[44px] cursor-pointer items-center rounded-full bg-zentry-light px-6 font-mono text-xs font-bold tracking-[0.08em] text-zentry-void uppercase transition-colors hover:bg-zentry-yellow"
+    >
+      Reset filters
+    </button>
+  </div>
+</div>
+
+<script>
+  function initGameGridFilters(): void {
+    document.querySelectorAll<HTMLElement>('[data-game-grid-root]').forEach((root) => {
+      if (root.dataset.gridBound === 'true') return;
+      root.dataset.gridBound = 'true';
+
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-game-card]'));
+      const platformButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter-platform]'));
+      const statusButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter-status]'));
+      const resetButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter-reset]'));
+      const countEl = root.querySelector<HTMLElement>('[data-grid-count]');
+      const emptyEl = root.querySelector<HTMLElement>('[data-grid-empty]');
+      const gridEl = root.querySelector<HTMLElement>('[data-game-grid]');
+
+      let activePlatform = 'ALL';
+      let activeStatus = 'ALL';
+      const pad = (n: number) => String(n).padStart(2, '0');
+
+      const updateBtns = (
+        buttons: HTMLButtonElement[],
+        activeVal: string,
+        attr: 'filterPlatform' | 'filterStatus',
+        tone: 'dark' | 'violet'
+      ) => {
+        const on =
+          tone === 'dark'
+            ? ['border-zentry-void', 'bg-zentry-void', 'text-zentry-white']
+            : ['border-zentry-violet', 'bg-zentry-violet', 'text-zentry-white'];
+        const off =
+          tone === 'dark'
+            ? ['border-zentry-void/15', 'bg-zentry-light', 'text-zentry-void/75', 'hover:border-zentry-void', 'hover:text-zentry-void']
+            : ['border-zentry-void/15', 'bg-zentry-light', 'text-zentry-void/75', 'hover:border-zentry-violet', 'hover:text-zentry-violet'];
+
+        buttons.forEach((btn) => {
+          const match = btn.dataset[attr] === activeVal;
+          btn.setAttribute('aria-pressed', String(match));
+          btn.classList.remove(...on, ...off);
+          btn.classList.add(...(match ? on : off));
+        });
+      };
+
+      const apply = () => {
+        let visible = 0;
+        cards.forEach((card) => {
+          const plats = (card.dataset.platforms ?? '').split(',').map((s) => s.trim());
+          const st = (card.dataset.status ?? '').trim();
+          const show = (activePlatform === 'ALL' || plats.includes(activePlatform)) && (activeStatus === 'ALL' || st === activeStatus);
+          card.classList.toggle('hidden', !show);
+          if (show) visible += 1;
+        });
+
+        if (countEl) countEl.textContent = `${pad(visible)} / ${pad(cards.length)} Titles`;
+        if (emptyEl && gridEl) {
+          emptyEl.classList.toggle('hidden', visible > 0);
+          gridEl.classList.toggle('hidden', visible === 0);
+        }
+        updateBtns(platformButtons, activePlatform, 'filterPlatform', 'dark');
+        updateBtns(statusButtons, activeStatus, 'filterStatus', 'violet');
+      };
+
+      platformButtons.forEach((btn) => btn.addEventListener('click', () => { activePlatform = btn.dataset.filterPlatform ?? 'ALL'; apply(); }));
+      statusButtons.forEach((btn) => btn.addEventListener('click', () => { activeStatus = btn.dataset.filterStatus ?? 'ALL'; apply(); }));
+      resetButtons.forEach((btn) => btn.addEventListener('click', () => { activePlatform = 'ALL'; activeStatus = 'ALL'; apply(); }));
+    });
+  }
+
+  document.addEventListener('astro:page-load', initGameGridFilters);
+</script>

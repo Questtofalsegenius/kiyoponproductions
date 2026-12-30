@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameGrid from '../../components/GameGrid.astro';
+
+const games = (await getCollection('games')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Games Archive — AniDecode & Warm the Cat | Kiyopon Productions"
+  description="Browse Kiyopon Productions' games: AniDecode (daily anime emoji riddle with 10,036+ titles) and Warm the Cat (100-room cozy rug logic puzzle). Filter by platform or status."
+  theme="light"
+>
+  <section class="hero-nebula px-6 pt-32 pb-16 text-zentry-white sm:px-10">
+    <div class="mx-auto max-w-[1440px]">
+      <span class="font-mono text-[11px] font-bold tracking-[0.14em] text-zentry-yellow uppercase">
+        Official Catalog
+      </span>
+      <h1 class="zentry-display mt-3 text-[clamp(3.5rem,9vw,7rem)] text-zentry-white">
+        Games Archive
+      </h1>
+      <p class="mt-4 max-w-2xl font-mono text-sm leading-relaxed text-zentry-light/85">
+        Every game shipped by Kiyopon Productions runs cleanly in the browser with no forced accounts. Open a dossier below for game modes, controls, technical notes, screenshots, and direct play links.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-[1440px] px-6 py-12 sm:px-10 lg:py-16">
+    <GameGrid games={games} showFilters={true} />
+
+    <!-- Side-by-Side Comparison (helps players & search engines compare titles clearly) -->
+    <div class="mt-16 rounded-[14.4px] bg-zentry-card p-6 sm:p-8">
+      <div class="mb-6">
+        <span class="font-mono text-[11px] font-bold tracking-[0.14em] text-zentry-violet uppercase">
+          At a Glance
+        </span>
+        <h2 class="zentry-display mt-2 text-4xl text-zentry-void sm:text-5xl">
+          Which Game Should You Play First?
+        </h2>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left font-mono text-xs sm:text-[13px]">
+          <thead>
+            <tr class="border-b border-zentry-void/15 text-[11px] tracking-[0.08em] text-zentry-void/60 uppercase">
+              <th class="py-3 pr-4 font-bold">Game</th>
+              <th class="py-3 pr-4 font-bold">Best For</th>
+              <th class="py-3 pr-4 font-bold">Core Content</th>
+              <th class="py-3 pr-4 font-bold">Platforms</th>
+              <th class="py-3 font-bold">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zentry-void/10 text-zentry-void/85">
+            <tr>
+              <td class="py-4 pr-4 font-bold text-zentry-void">
+                <a href="/games/anidecode" class="underline underline-offset-4 hover:text-zentry-violet">AniDecode</a>
+              </td>
+              <td class="py-4 pr-4">Anime fans, daily streaks &amp; quick multiplayer battles</td>
+              <td class="py-4 pr-4">10,036+ titles, 7 languages, 5 modes</td>
+              <td class="py-4 pr-4">Web (PWA), CrazyGames, itch.io</td>
+              <td class="py-4 font-bold text-zentry-violet">LIVE</td>
+            </tr>
+            <tr>
+              <td class="py-4 pr-4 font-bold text-zentry-void">
+                <a href="/games/warm-the-cat" class="underline underline-offset-4 hover:text-zentry-violet">Warm the Cat</a>
+              </td>
+              <td class="py-4 pr-4">Cozy logic puzzle fans who hate countdown timers</td>
+              <td class="py-4 pr-4">180 stars, unlockable cats, reactive commentary</td>
+              <td class="py-4 pr-4">Web (Android coming soon)</td>
+              <td class="py-4 font-bold text-zentry-violet">LIVE</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

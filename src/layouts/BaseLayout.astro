@@ -1,0 +1,253 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import HudHeader from '../components/hud/HudHeader.astro';
+import HudFooter from '../components/hud/HudFooter.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  theme?: 'light' | 'dark';
+}
+
+const {
+  title = 'Kiyopon Productions — Playable Worlds & Indie Games',
+  description = 'Independent video game studio crafting sharp, zero-bloat web and Android games. Explore AniDecode and Warm the Cat from Kiyopon Productions.',
+  image,
+  theme = 'light',
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://kiyopon.com');
+const ogImageUrl = image ? new URL(image, Astro.site ?? 'https://kiyopon.com').toString() : undefined;
+const bodyBg = theme === 'dark' ? 'bg-zentry-void text-zentry-light' : 'bg-zentry-light text-zentry-void';
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" sizes="any" />
+    <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="canonical" href={canonicalUrl.toString()} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content={theme === 'dark' ? '#000000' : '#dfdff2'} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl.toString()} />
+    <meta property="og:site_name" content="Kiyopon Productions" />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+
+    <ClientRouter />
+  </head>
+  <body class:list={['flex min-h-screen flex-col overflow-x-clip font-mono antialiased', bodyBg]}>
+    <!-- Non-blocking Zentry .sting Preloader (dual-triangle converge, initial load only) -->
+    <div
+      id="zentry-sting"
+      aria-hidden="true"
+      class="zentry-sting fixed inset-0 z-[100] flex items-center justify-center bg-zentry-void motion-reduce:hidden"
+    >
+      <svg viewBox="0 0 64 64" class="h-14 w-14 overflow-visible">
+        <polygon class="zentry-sting-top" points="12,12 52,12 32,34" fill="#5542ff" />
+        <polygon class="zentry-sting-bottom" points="12,52 52,52 32,30" fill="#a294ff" />
+        <polygon points="27,32 32,27 37,32 32,37" fill="#edff66" />
+      </svg>
+    </div>
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-full focus:bg-zentry-yellow focus:px-5 focus:font-mono focus:text-xs focus:font-bold focus:tracking-[0.06em] focus:text-zentry-void focus:uppercase"
+    >
+      Skip to content
+    </a>
+
+    <HudHeader />
+
+    <main id="main-content" class="relative flex-1">
+      <slot />
+    </main>
+
+    <HudFooter />
+
+    <!-- Lightweight motion runtime: sting guard, damped 3D card tilt, perspective reveals -->
+    <script>
+      declare global {
+        interface Window {
+          __zentryStingDone?: boolean;
+          __zentryRevealObserver?: IntersectionObserver;
+        }
+      }
+
+      const prefersReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function initSting(): void {
+        const sting = document.getElementById('zentry-sting');
+        if (!sting) return;
+
+        if (prefersReducedMotion() || window.__zentryStingDone) {
+          sting.style.display = 'none';
+          return;
+        }
+
+        const finish = () => {
+          window.__zentryStingDone = true;
+          sting.style.display = 'none';
+        };
+        sting.addEventListener('animationend', finish, { once: true });
+        // Safety fallback in case animationend is skipped
+        window.setTimeout(finish, 1150);
+      }
+
+      function initTilt(): void {
+        if (prefersReducedMotion()) return;
+
+        document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+          if (el.dataset.tiltBound === 'true') return;
+          el.dataset.tiltBound = 'true';
+
+          let targetRx = 0;
+          let targetRy = 0;
+          let targetScale = 1;
+          let curRx = 0;
+          let curRy = 0;
+          let curScale = 1;
+          let rafId = 0;
+          let leaveTimer = 0;
+          let lastTime = performance.now();
+
+          const step = (now: number) => {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+            // Exponential damp matching live ProductGridItem lambda: 4
+            const k = 1 - Math.exp(-4 * dt);
+            curRx += (targetRx - curRx) * k;
+            curRy += (targetRy - curRy) * k;
+            curScale += (targetScale - curScale) * k;
+
+            const done =
+              Math.abs(targetRx - curRx) < 0.02 &&
+              Math.abs(targetRy - curRy) < 0.02 &&
+              Math.abs(targetScale - curScale) < 0.0008;
+
+            if (done && targetRx === 0 && targetRy === 0 && targetScale === 1) {
+              el.style.transform = '';
+              rafId = 0;
+              return;
+            }
+
+            el.style.transform = `perspective(500px) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg) scale3d(${curScale.toFixed(4)}, ${curScale.toFixed(4)}, 1)`;
+            rafId = window.requestAnimationFrame(step);
+          };
+
+          const start = () => {
+            if (!rafId) {
+              lastTime = performance.now();
+              rafId = window.requestAnimationFrame(step);
+            }
+          };
+
+          el.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch') return;
+            if (leaveTimer) {
+              window.clearTimeout(leaveTimer);
+              leaveTimer = 0;
+            }
+            const rect = el.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            // Matches live ProductGridItem ±3deg tilt + subtle press-in scale
+            targetRx = ny * -6;
+            targetRy = nx * 6;
+            targetScale = 0.985;
+            start();
+          });
+
+          el.addEventListener('pointerleave', () => {
+            leaveTimer = window.setTimeout(() => {
+              targetRx = 0;
+              targetRy = 0;
+              targetScale = 1;
+              start();
+            }, 80);
+          });
+        });
+      }
+
+      function initScrollReveals(): void {
+        if (window.__zentryRevealObserver) {
+          window.__zentryRevealObserver.disconnect();
+          window.__zentryRevealObserver = undefined;
+        }
+
+        const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+        if (!items.length) return;
+
+        if (prefersReducedMotion()) {
+          items.forEach((el) => {
+            el.classList.add('zentry-reveal', 'zentry-reveal-visible');
+          });
+          return;
+        }
+
+        items.forEach((el) => {
+          const delay = el.dataset.revealDelay;
+          if (delay) {
+            el.style.setProperty('--reveal-delay', `${delay}ms`);
+          }
+          el.classList.add('zentry-reveal');
+        });
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('zentry-reveal-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -4% 0px' }
+        );
+
+        items.forEach((el) => {
+          // Immediately reveal elements already above/in the initial fold
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
+            window.requestAnimationFrame(() => el.classList.add('zentry-reveal-visible'));
+          } else {
+            observer.observe(el);
+          }
+        });
+
+        window.__zentryRevealObserver = observer;
+      }
+
+      document.addEventListener('astro:page-load', () => {
+        initSting();
+        initTilt();
+        initScrollReveals();
+      });
+
+      document.addEventListener('astro:before-swap', () => {
+        if (window.__zentryRevealObserver) {
+          window.__zentryRevealObserver.disconnect();
+          window.__zentryRevealObserver = undefined;
+        }
+      });
+    </script>
+  </body>
+</html>

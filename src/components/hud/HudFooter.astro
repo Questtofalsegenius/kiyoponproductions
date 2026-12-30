@@ -1,0 +1,88 @@
+---
+const year = new Date().getFullYear();
+
+const columns = [
+  {
+    heading: 'EXPLORE',
+    links: [
+      { label: 'Home', href: '/', external: false },
+      { label: 'Archive', href: '/games', external: false },
+      { label: 'Studio', href: '/about', external: false },
+    ],
+  },
+  {
+    heading: 'GAMES',
+    links: [
+      { label: 'AniDecode', href: '/games/anidecode', external: false },
+      { label: 'Warm the Cat', href: '/games/warm-the-cat', external: false },
+    ],
+  },
+  {
+    heading: 'LIVE UPLINKS',
+    links: [
+      { label: 'anidecode.com', href: 'https://anidecode.com', external: true },
+      { label: 'warmthecat.com', href: 'https://warmthecat.com', external: true },
+    ],
+  },
+  {
+    heading: 'STUDIO',
+    links: [
+      { label: 'About Kiyopon', href: '/about', external: false },
+      { label: 'Contact', href: '/about#contact', external: false },
+    ],
+  },
+];
+---
+
+<footer class="footer-violet-gradient relative mt-auto text-zentry-void">
+  <div class="mx-auto max-w-[1440px] px-6 pt-16 pb-8 sm:px-10 lg:pt-24">
+    <div class="grid grid-cols-2 gap-10 md:grid-cols-12">
+      <!-- Left Oversized Wordmark -->
+      <div class="col-span-2 md:col-span-4">
+        <a href="/" class="inline-flex items-center gap-3 text-zentry-void">
+          <svg viewBox="0 0 64 64" class="h-9 w-9 shrink-0" aria-hidden="true">
+            <polygon points="12,12 52,12 32,34" fill="#000000" />
+            <polygon points="12,52 52,52 32,30" fill="#000000" opacity="0.65" />
+            <polygon points="27,32 32,27 37,32 32,37" fill="#edff66" />
+          </svg>
+          <span class="zentry-display text-4xl sm:text-5xl">KIYOPON</span>
+        </a>
+        <p class="mt-4 max-w-xs font-mono text-xs leading-relaxed font-medium text-zentry-void/80">
+          Solo indie game studio by Kiyopon — making fast, no-account browser games.
+        </p>
+      </div>
+
+      <!-- 4 Mono Link Columns (live Zentry structure) -->
+      <div class="col-span-2 grid grid-cols-2 gap-8 sm:grid-cols-4 md:col-span-8">
+        {columns.map((col) => (
+          <div>
+            <h2 class="mb-4 font-mono text-[11px] font-bold tracking-[0.12em] text-zentry-void/70 uppercase">
+              {col.heading}
+            </h2>
+            <ul class="flex flex-col gap-1.5">
+              {col.links.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    target={item.external ? '_blank' : undefined}
+                    rel={item.external ? 'noopener noreferrer' : undefined}
+                    class="inline-flex min-h-[36px] items-center gap-1.5 font-mono text-sm font-medium text-zentry-void transition-opacity hover:opacity-60 sm:text-[15px]"
+                  >
+                    <span>{item.label}</span>
+                    {item.external && <span aria-hidden="true" class="text-xs">↗</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Legal Bottom Bar -->
+    <div class="mt-16 flex flex-col items-start justify-between gap-3 border-t border-zentry-void/15 pt-6 font-mono text-[11px] font-medium tracking-[0.06em] text-zentry-void/80 uppercase sm:flex-row sm:items-center">
+      <span>© KIYOPON PRODUCTIONS {year}. ALL RIGHTS RESERVED</span>
+      <span>BUILT WITH ASTRO + TAILWIND V4</span>
+    </div>
+  </div>
+</footer>

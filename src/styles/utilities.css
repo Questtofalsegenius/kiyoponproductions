@@ -1,0 +1,388 @@
+@layer base {
+  :root {
+    /* Extracted live Zentry easing tokens (#31) */
+    --ease-expo-out: cubic-bezier(0.19, 1, 0.22, 1);        /* observed BtnRound + GSAP expo.out */
+    --ease-quart-out: cubic-bezier(0.165, 0.84, 0.44, 1);   /* observed menu/label + power3/4.out */
+    --ease-cubic-out: cubic-bezier(0.215, 0.61, 0.355, 1);  /* observed Nexus 01/02/03 + nav */
+    --ease-sine-out: cubic-bezier(0.39, 0.575, 0.565, 1);   /* observed opacity fades */
+    --ease-power2-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);/* CSS equiv for GSAP power2.out */
+    --ease-power2-in: cubic-bezier(0.55, 0.085, 0.68, 0.53);/* CSS equiv for GSAP power2.in */
+  }
+
+  html {
+    background-color: var(--color-zentry-light);
+    color: var(--color-zentry-void);
+    font-family: var(--font-mono);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100svh;
+    background-color: var(--color-zentry-light);
+    color: var(--color-zentry-void);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Matches live entry.4V1T4xck.css body theme transition guard */
+  @media (prefers-reduced-motion: no-preference) {
+    body {
+      transition: color 0.5s ease, background-color 0.15s ease-out;
+    }
+  }
+
+  ::selection {
+    background-color: var(--color-zentry-yellow);
+    color: var(--color-zentry-void);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-zentry-violet);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Live Zentry Display Headline Typography */
+@utility zentry-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.015em;
+}
+
+/* Crisp dark studio grid backdrop */
+@utility hero-nebula {
+  background-color: #050507;
+  background-image:
+    radial-gradient(rgba(223, 223, 242, 0.14) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(85, 66, 255, 0.08) 0%, transparent 60%);
+  background-size: 28px 28px, 100% 100%;
+}
+
+/* Live Zentry Metrics Indigo Gradient Card */
+@utility metrics-indigo-gradient {
+  background-image: linear-gradient(155deg, #0b0440 0%, #05021f 48%, #000000 100%);
+}
+
+/* Live Zentry Violet-to-Lavender Footer Gradient */
+@utility footer-violet-gradient {
+  background-image: linear-gradient(180deg, #5542ff 0%, #7f6eff 52%, #a294ff 100%);
+}
+
+/* Rounded Portal / Frame Mask */
+@utility zentry-frame-tilt {
+  transform: perspective(1200px) rotateY(-4deg) rotateX(2deg);
+}
+
+/* ---------------------------------------------------------
+ * Header hide-on-scroll-down / reveal-on-scroll-up (#31 A)
+ * --------------------------------------------------------- */
+.zentry-nav {
+  transition: transform 0.5s ease;
+}
+
+.zentry-nav.is-hidden {
+  transform: translateY(-10rem);
+}
+
+.zentry-nav-bg {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.zentry-nav.has-solid-bg .zentry-nav-bg {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------
+ * Dual-line vertical rollover button + arrow shift (#31 C)
+ * --------------------------------------------------------- */
+.zentry-roll-btn {
+  transition:
+    background-color 0.3s var(--ease-quart-out),
+    color 0.3s var(--ease-quart-out),
+    border-color 0.3s var(--ease-quart-out),
+    border-radius 0.8s var(--ease-expo-out),
+    transform 0.4s var(--ease-expo-out);
+}
+
+.zentry-roll-wrap {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.zentry-roll-primary,
+.zentry-roll-secondary {
+  grid-area: 1 / 1;
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.zentry-roll-primary {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.15s ease,
+    transform 0.8s var(--ease-expo-out);
+}
+
+.zentry-roll-secondary {
+  opacity: 0;
+  transform: translate3d(0, 100%, 0);
+  transition:
+    opacity 0.15s ease,
+    transform 0.8s var(--ease-expo-out);
+}
+
+.zentry-roll-btn:hover .zentry-roll-primary,
+.zentry-roll-btn:focus-visible .zentry-roll-primary,
+.group:hover .zentry-roll-primary {
+  opacity: 0;
+  transform: translate3d(0, -100%, 0);
+  transition:
+    opacity 0.15s ease,
+    transform 0.8s var(--ease-expo-out);
+}
+
+.zentry-roll-btn:hover .zentry-roll-secondary,
+.zentry-roll-btn:focus-visible .zentry-roll-secondary,
+.group:hover .zentry-roll-secondary {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.2s var(--ease-sine-out) 0.08s,
+    transform 0.8s var(--ease-expo-out) 0.08s;
+}
+
+.zentry-roll-arrow {
+  display: inline-block;
+  transition: transform 0.6s var(--ease-expo-out) 0.04s;
+  will-change: transform;
+}
+
+.zentry-roll-btn:hover .zentry-roll-arrow,
+.zentry-roll-btn:focus-visible .zentry-roll-arrow,
+.group:hover .zentry-roll-arrow {
+  transform: translate3d(2px, -2px, 0) scale(1.14);
+}
+
+/* ---------------------------------------------------------
+ * Staggered heading/line perspective reveal (#31 F)
+ * --------------------------------------------------------- */
+.zentry-reveal {
+  opacity: 0;
+  transform-origin: 50% 50% -120px;
+  transform: perspective(1000px) translate3d(0, 36px, -40px) rotateX(-14deg) rotateY(-8deg);
+  transition:
+    opacity 0.55s var(--ease-sine-out) var(--reveal-delay, 0ms),
+    transform 1.05s var(--ease-quart-out) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.zentry-reveal.zentry-reveal-visible {
+  opacity: 1;
+  transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+}
+
+/* ---------------------------------------------------------
+ * Preloader .zentry-sting dual-triangle choreography (#31 G)
+ * Note: CSS adaptation of live Rive sting.riv + PageTransiton
+ * --------------------------------------------------------- */
+@keyframes zentry-sting-overlay-out {
+  0%, 58% {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  100% {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+@keyframes zentry-sting-top-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18%, 0) rotate(-25deg) scale(2.8);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0.9;
+    transform: translate3d(0, -10%, 0) rotate(12deg) scale(0.92);
+  }
+}
+
+@keyframes zentry-sting-bottom-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18%, 0) rotate(25deg) scale(2.8);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0.9;
+    transform: translate3d(0, 10%, 0) rotate(-12deg) scale(0.92);
+  }
+}
+
+.zentry-sting {
+  animation: zentry-sting-overlay-out 0.95s var(--ease-expo-out) forwards;
+}
+
+.zentry-sting-top {
+  transform-origin: center;
+  animation: zentry-sting-top-in 0.85s var(--ease-expo-out) forwards;
+}
+
+.zentry-sting-bottom {
+  transform-origin: center;
+  animation: zentry-sting-bottom-in 0.85s var(--ease-expo-out) forwards;
+}
+
+/* Subtle Ken Burns float for hero background art */
+@keyframes zentry-ken-burns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+@utility animate-hero-drift {
+  animation: zentry-ken-burns 14s ease-in-out infinite alternate;
+}
+
+/* ---------------------------------------------------------
+ * Product / Game cards (#31 D)
+ * --------------------------------------------------------- */
+@utility zentry-card-light {
+  background-color: var(--color-zentry-card);
+  border-radius: var(--radius-product);
+  border: 1px solid transparent;
+  transition:
+    transform 0.9s var(--ease-quart-out),
+    background-color 0.3s var(--ease-quart-out),
+    border-color 0.3s var(--ease-quart-out);
+}
+
+@utility zentry-card-light-alt {
+  background-color: var(--color-zentry-card-alt);
+  border-radius: var(--radius-product);
+  border: 1px solid transparent;
+  transition:
+    transform 0.9s var(--ease-quart-out),
+    background-color 0.3s var(--ease-quart-out),
+    border-color 0.3s var(--ease-quart-out);
+}
+
+/* ---------------------------------------------------------
+ * Numbered Pillars 01/02/03 interactive accordion (#31 H)
+ * --------------------------------------------------------- */
+.nexus-item {
+  opacity: 0.45;
+  transition:
+    opacity 0.4s var(--ease-sine-out),
+    padding 0.5s var(--ease-cubic-out);
+}
+
+.nexus-item[data-active='true'],
+.nexus-item:hover {
+  opacity: 1;
+}
+
+.nexus-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s var(--ease-cubic-out);
+}
+
+.nexus-item[data-active='true'] .nexus-content {
+  grid-template-rows: 1fr;
+}
+
+.nexus-content-inner {
+  overflow: hidden;
+}
+
+.nexus-desc {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-sine-out);
+}
+
+.nexus-item[data-active='true'] .nexus-desc {
+  opacity: 1;
+  transition-delay: 0.1s;
+}
+
+.nexus-progress-bar {
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 0.6s var(--ease-cubic-out);
+}
+
+.nexus-item[data-active='true'] .nexus-progress-bar {
+  transform: scaleY(1);
+}
+
+/* ---------------------------------------------------------
+ * Strict prefers-reduced-motion: reduce safety net
+ * Zero flash, zero stuck-hidden elements, instant snaps.
+ * --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .zentry-sting {
+    display: none !important;
+    animation: none !important;
+  }
+
+  .zentry-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .zentry-nav,
+  .zentry-nav-bg,
+  .zentry-roll-btn,
+  .zentry-roll-primary,
+  .zentry-roll-secondary,
+  .zentry-roll-arrow,
+  .nexus-item,
+  .nexus-content,
+  .nexus-desc,
+  .nexus-progress-bar {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .zentry-roll-btn:hover .zentry-roll-primary,
+  .zentry-roll-btn:focus-visible .zentry-roll-primary,
+  .group:hover .zentry-roll-primary {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .zentry-roll-secondary {
+    display: none !important;
+  }
+
+  .zentry-roll-btn:hover .zentry-roll-arrow,
+  .group:hover .zentry-roll-arrow {
+    transform: none !important;
+  }
+}

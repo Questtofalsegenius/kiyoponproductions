@@ -1,0 +1,41 @@
+---
+interface Props {
+  status: 'live' | 'production' | 'release-ready' | 'beta' | 'polish';
+  size?: 'sm' | 'md';
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+
+const { status, size = 'sm', tone = 'light', class: className = '' } = Astro.props;
+
+const STATUS_LIGHT = {
+  live: { label: 'LIVE', dot: 'bg-zentry-void', cls: 'bg-zentry-yellow text-zentry-void' },
+  production: { label: 'PRODUCTION', dot: 'bg-zentry-violet', cls: 'bg-zentry-void text-zentry-light' },
+  'release-ready': { label: 'RELEASE READY', dot: 'bg-zentry-yellow', cls: 'bg-zentry-violet text-zentry-white' },
+  beta: { label: 'BETA', dot: 'bg-zentry-void', cls: 'bg-zentry-white text-zentry-void border border-zentry-void/15' },
+  polish: { label: 'POLISH', dot: 'bg-zentry-muted', cls: 'bg-zentry-card-alt text-zentry-void border border-zentry-void/15' },
+} as const;
+
+const STATUS_DARK = {
+  live: { label: 'LIVE', dot: 'bg-zentry-void', cls: 'bg-zentry-yellow text-zentry-void' },
+  production: { label: 'PRODUCTION', dot: 'bg-zentry-violet-soft', cls: 'bg-white/10 text-zentry-light border border-white/20' },
+  'release-ready': { label: 'RELEASE READY', dot: 'bg-zentry-yellow', cls: 'bg-zentry-violet text-zentry-white' },
+  beta: { label: 'BETA', dot: 'bg-zentry-yellow', cls: 'bg-white/10 text-zentry-light border border-white/20' },
+  polish: { label: 'POLISH', dot: 'bg-zentry-light', cls: 'bg-white/10 text-zentry-light/85 border border-white/20' },
+} as const;
+
+const config = tone === 'dark' ? STATUS_DARK[status] : STATUS_LIGHT[status];
+const sizeClass = size === 'md' ? 'px-3.5 py-1.5 text-[11px] tracking-[0.08em]' : 'px-2.5 py-1 text-[10px] tracking-[0.06em]';
+---
+
+<span
+  class:list={[
+    'inline-flex items-center gap-1.5 rounded-full font-mono font-bold uppercase leading-none whitespace-nowrap',
+    sizeClass,
+    config.cls,
+    className,
+  ]}
+>
+  <span class:list={['inline-block h-1.5 w-1.5 shrink-0 rounded-full', config.dot]} aria-hidden="true"></span>
+  <span>{config.label}</span>
+</span>
