@@ -18,8 +18,8 @@ const {
   theme = 'light',
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://kiyopon.com');
-const ogImageUrl = image ? new URL(image, Astro.site ?? 'https://kiyopon.com').toString() : undefined;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = image ? new URL(image, Astro.site).toString() : undefined;
 const bodyBg = theme === 'dark' ? 'bg-zentry-void text-zentry-light' : 'bg-zentry-light text-zentry-void';
 const gaId = import.meta.env.PUBLIC_GA_ID ?? 'G-9GRF4Q8WMP';
 const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN ?? '';

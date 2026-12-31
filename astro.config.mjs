@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   output: 'static',
-  site: 'https://kiyopon.com',
+  site: 'https://kiyoponproductions.kiyopon.workers.dev',
   vite: {
     plugins: [tailwindcss()],
   },

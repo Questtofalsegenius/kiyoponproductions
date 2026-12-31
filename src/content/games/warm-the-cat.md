@@ -1,7 +1,7 @@
 ---
 title: "Warm the Cat"
 codeName: "KP-02"
-tagline: "Cozy cat-and-rug logic puzzle — drag to carry her into the sun, tap to yank the rug away, and earn all 180 stars."
+tagline: "Cozy cat-and-rug logic puzzle — drag to carry her into the sun, tap to yank the rug away, and earn all 300 stars."
 genre:
   - Puzzle
   - Cozy
@@ -34,7 +34,7 @@ screenshots:
 playUrl: "https://warmthecat.com"
 releaseYear: 2026
 features:
-  - "180 stars to collect across handcrafted puzzle rooms"
+  - "300 stars to collect across 100 puzzle rooms"
   - "Two-verb controls: drag a rug to carry, tap to yank"
   - "Reactive cat commentary on questionable moves"
   - "Unlockable cats in the wardrobe"
@@ -57,7 +57,7 @@ There are no timers punishing you. The cat quietly tracks your moves and reacts 
 ## What's Live Right Now
 
 - **Web build live at [warmthecat.com](https://warmthecat.com)** — open in any desktop or mobile browser with no account and no install.
-- **180 stars** to earn across handcrafted rooms, paired with unlockable cats and reactive judging lines.
+- **300 stars** to earn across 100 rooms, paired with unlockable cats and reactive judging lines.
 - **Coming soon:** Android (Capacitor) and CrazyGames portal builds are in progress.
 
 ## Under the Hood
@@ -72,7 +72,7 @@ Warm the Cat is built with **Vite 8**, **TypeScript**, and a custom **HTML5 Canv
 | **Status** | Live on Web (Android coming soon) |
 | **Play Online** | [warmthecat.com](https://warmthecat.com) · [itch.io](https://kiyoponkun.itch.io/warm-the-cat) |
 | **Platforms** | Web (Desktop & Mobile Browser), itch.io (Android coming soon) |
-| **Progress** | 180 stars to collect |
+| **Progress** | 300 stars to collect |
 
 ## FAQ
 
