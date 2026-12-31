@@ -48,7 +48,7 @@
 ---
 
 ### 2. [Warm the Cat](https://warmthecat.com) — `LIVE` *(Android coming soon)*
-> Cozy last-in, first-out cat-and-rug logic puzzle — drag to carry her into the sun, tap to yank the rug away, and earn all 180 stars.
+> Cozy last-in, first-out cat-and-rug logic puzzle — drag to carry her into the sun, tap to yank the rug away, and earn all 300 stars.
 
 - **Play:** [warmthecat.com](https://warmthecat.com) · [kiyoponkun.itch.io/warm-the-cat](https://kiyoponkun.itch.io/warm-the-cat)
 - **Features:** Two-verb controls (drag / tap), reactive cat commentary, unlockable cats, full mouse/touch/keyboard support
